@@ -273,7 +273,7 @@ export default function Index() {
                                     {(() => {
                                         const activeFilters = [filters.code, filters.type, filters.status].filter(Boolean).length;
                                         return activeFilters > 0 && (
-                                            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                                            <span className="absolute -top-2 -end-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
                                                 {activeFilters}
                                             </span>
                                         );
@@ -382,7 +382,7 @@ export default function Index() {
                                                         <p className="font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs font-medium text-gray-900 dark:text-gray-100">{coupon.code}</p>
                                                     </div>
                                                     
-                                                    <div className="grid grid-cols-2 gap-2">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                         <div className="text-xs">
                                                             <p className="text-gray-500 dark:text-gray-400 mb-1">{t('Discount')}</p>
                                                             <p className="font-medium text-gray-900 dark:text-gray-100">
@@ -396,7 +396,7 @@ export default function Index() {
                                                     </div>
                                                     
                                                     {(coupon.limit || coupon.expiry_date) && (
-                                                        <div className="grid grid-cols-2 gap-2">
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                             {coupon.limit && (
                                                                 <div className="text-xs">
                                                                     <p className="text-gray-500 dark:text-gray-400 mb-1">{t('Limit')}</p>

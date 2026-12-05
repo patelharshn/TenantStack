@@ -588,7 +588,7 @@ const Repeater = React.forwardRef<RepeaterRef, RepeaterProps>(
     return (
       <TooltipProvider>
         <div className={cn("space-y-4", className)}>
-          <div className="max-h-96 overflow-y-auto space-y-4 pr-2">
+          <div className="max-h-96 overflow-y-auto space-y-4 pe-2">
             {(Array.isArray(value) ? value : []).map((item, index) => (
             <div key={`repeater-item-${item.id || index}`} className="border rounded-lg p-4 bg-gray-50/50">
               <div className="flex items-center justify-between mb-4">
@@ -681,7 +681,7 @@ const Repeater = React.forwardRef<RepeaterRef, RepeaterProps>(
                       {!isCheckboxOrSwitch && (
                         <label className="text-sm font-medium text-gray-700">
                           {field.label}
-                          {field.required && <span className="text-red-500 ml-1">*</span>}
+                          {field.required && <span className="text-red-500 ms-1">*</span>}
                         </label>
                       )}
                       {renderedField}
@@ -708,7 +708,7 @@ const Repeater = React.forwardRef<RepeaterRef, RepeaterProps>(
                   onClick={addItem}
                   className="w-full border-dashed"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 me-2" />
                   {addButtonText}
                 </Button>
               </TooltipTrigger>

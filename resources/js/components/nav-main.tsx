@@ -8,6 +8,15 @@ import { NavItem } from '@/types';
 export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], searchQuery?: string }) {
     const page = usePage();
 
+    // Active when the current path (ignoring query string / filters) is the item's path or a page beneath it,
+    // e.g. /users/login/history keeps "Users" active.
+    const currentPath = page.url.split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+    const matchesHref = (href?: string): boolean => {
+        if (!href) return false;
+        const path = new URL(href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+        return currentPath === path || (path !== '/' && currentPath.startsWith(path + '/'));
+    };
+
     const filterItems = (items: NavItem[], query: string): NavItem[] => {
         if (!query) return items;
         return items.reduce((acc, item) => {
@@ -25,8 +34,7 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
     const isChildActive = (children: NavItem[]): boolean => {
         return children.some(child => {
             if (child.href) {
-                const childPath = new URL(child.href, window.location.origin).pathname;
-                return page.url === childPath;
+                return matchesHref(child.href);
             }
             if (child.children) {
                 return isChildActive(child.children);
@@ -39,8 +47,7 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
         <SidebarGroup>
             <SidebarMenu>
                 {filteredItems.map((item) => {
-                  const itemPath = item.href ? new URL(item.href, window.location.origin).pathname : '';
-                  const isActive = !!(itemPath && page.url === itemPath);
+                  const isActive = matchesHref(item.href);
                   
                   // Check if any child is active for parent menus
                   const hasActiveChild = item.children ? isChildActive(item.children) : false;
@@ -55,13 +62,13 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
                                             <SidebarMenuButton tooltip={item.title} isActive={shouldBeActive}>
                                                 {item.icon && <item.icon />}
                                                 <span>{item.title}</span>
-                                                <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                                                <ChevronDown className="ms-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                                             </SidebarMenuButton>
                                         </CollapsibleTrigger>
                                         <CollapsibleContent>
                                             <SidebarMenuSub>
                                                 {item.children.map((subItem) => {
-                                                    const subItemActive = !!(subItem.href && page.url === new URL(subItem.href, window.location.origin).pathname);
+                                                    const subItemActive = matchesHref(subItem.href);
                                                     const hasActiveSubChild = subItem.children ? isChildActive(subItem.children) : false;
                                                     const subItemShouldBeActive = subItemActive || hasActiveSubChild;
                                                     
@@ -74,7 +81,7 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
                                                                             <SidebarMenuSubButton isActive={subItemShouldBeActive}>
                                                                                 {subItem.icon && <subItem.icon className="h-4 w-4" />}
                                                                                 <span>{subItem.title}</span>
-                                                                                <ChevronDown className="ml-auto h-3 w-3 transition-transform group-data-[state=open]/subcollapsible:rotate-180" />
+                                                                                <ChevronDown className="ms-auto h-3 w-3 transition-transform group-data-[state=open]/subcollapsible:rotate-180" />
                                                                             </SidebarMenuSubButton>
                                                                         </CollapsibleTrigger>
                                                                         <CollapsibleContent>
@@ -83,7 +90,7 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
                                                                                     <SidebarMenuSubItem key={subSubItem.title}>
                                                                                         <SidebarMenuSubButton
                                                                                             asChild
-                                                                                            isActive={!!(subSubItem.href && page.url === new URL(subSubItem.href, window.location.origin).pathname)}
+                                                                                            isActive={matchesHref(subSubItem.href)}
                                                                                             className="text-sm"
                                                                                         >
                                                                                             <Link href={subSubItem.href!}>
@@ -141,7 +148,7 @@ export function NavMain({ items = [], searchQuery = '' }: { items: NavItem[], se
                                                                 <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
                                                                     {subItem.icon && <subItem.icon className="h-4 w-4" />}
                                                                     <span>{subItem.title}</span>
-                                                                    <ChevronDown className="ml-auto h-3 w-3" />
+                                                                    <ChevronDown className="ms-auto h-3 w-3" />
                                                                 </DropdownMenuItem>
                                                             </DropdownMenuTrigger>
                                                             <DropdownMenuContent side="right" align="start" className="w-44">

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsSection } from '@/components/ui/settings-section';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
@@ -69,25 +69,14 @@ export default function BankTransferSettings({ userSettings = {}, auth }: BankTr
     };
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <div className="order-1 rtl:order-2">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                        <CreditCard className="h-5 w-5" />
-                        {t('Bank Transfer Settings')}
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        {t('Configure bank transfer payment method for your customers')}
-                    </p>
-                </div>
-                {canEdit && (
-                    <Button className="order-2 rtl:order-1" onClick={saveBankSettings} disabled={isLoading} size="sm">
-                        <Save className="h-4 w-4 mr-2" />
-                        {isLoading ? t('Saving...') : t('Save Changes')}
-                    </Button>
-                )}
-            </CardHeader>
-            <CardContent>
+        <SettingsSection
+      icon={CreditCard}
+      title={t('Bank Transfer Settings')}
+      description={t('Configure bank transfer payment method for your customers')}
+      canEdit={canEdit}
+      onSave={saveBankSettings}
+      saving={isLoading}
+    >
                 <div className="space-y-6">
                     {/* Enable/Disable Bank Transfer */}
                     <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -143,7 +132,6 @@ export default function BankTransferSettings({ userSettings = {}, auth }: BankTr
                         </>
                     )}
                 </div>
-            </CardContent>
-        </Card>
+            </SettingsSection>
     );
 }

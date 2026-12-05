@@ -89,8 +89,12 @@ class UserController extends Controller
             CreateUser::dispatch($request, $user);
 
             // Send welcome email
-            if (company_setting('New User') == 'on') {
+            $newUserNotice = company_setting('New User')
+                ?? \App\Models\Notification::where('action', 'New User')->where('type', 'mail')->value('status')
+                ?? 'on';
+            if ($newUserNotice == 'on') {
                 $emailData = [
+                    'company_name' => Auth::user()->type == 'superadmin' ? $user->name : (creatorUser()->name ?? config('app.name')),
                     'name' => $user->name,
                     'email' => $user->email,
                     'password' => $validated['password'],

@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2, LayoutTemplate } from 'lucide-react';
 
 export interface HeaderMenuItem {
   label: string;
@@ -228,23 +229,14 @@ export default function LandingPageSettings({ userSettings = {}, auth, onFormCha
   ];
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-lg font-medium text-foreground">{t('Landing Page Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Customize every section and header menu of your public landing page')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={LayoutTemplate}
+      title={t('Landing Page Settings')}
+      description={t('Customize every section and header menu of your public landing page')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
 
       {/* Section Tabs */}
       <div className="flex flex-wrap gap-2 mb-6">
@@ -310,7 +302,7 @@ export default function LandingPageSettings({ userSettings = {}, auth, onFormCha
                     }))
                   }
                 >
-                  <Plus className="h-3.5 w-3.5 mr-1.5" />
+                  <Plus className="h-3.5 w-3.5 me-1.5" />
                   {t('Add Menu')}
                 </Button>
               </div>
@@ -510,7 +502,7 @@ export default function LandingPageSettings({ userSettings = {}, auth, onFormCha
                   }))
                 }
               >
-                <Plus className="h-4 w-4 mr-1.5" />
+                <Plus className="h-4 w-4 me-1.5" />
                 {t('Add Feature')}
               </Button>
             </div>
@@ -813,6 +805,6 @@ export default function LandingPageSettings({ userSettings = {}, auth, onFormCha
           </div>
         </div>
       )}
-    </div>
+    </SettingsSection>
   );
 }

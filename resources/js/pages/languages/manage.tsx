@@ -1,3 +1,4 @@
+import { CountryFlag } from '@/components/ui/country-flag';
 import { useState, useEffect, useMemo } from 'react';
 import { Head, usePage, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/layouts/authenticated-layout';
@@ -424,12 +425,12 @@ export default function LanguageManage({
                         </CardHeader>
                         <CardContent className="space-y-2">
                             <div className="relative mb-3">
-                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Search className="absolute start-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="Search packages..."
                                     value={sourceSearchTerm}
                                     onChange={(e) => setSourceSearchTerm(e.target.value)}
-                                    className="pl-8"
+                                    className="ps-8"
                                 />
                             </div>
                             <div className="max-h-[85vh] overflow-auto scrollbar-hover-only">
@@ -442,7 +443,7 @@ export default function LanguageManage({
                                 <Globe className="h-4 w-4" />
                                 <span>{t('General')}</span>
                                 {activeSource === 'general' && (
-                                    <Edit3 className="h-3 w-3 ml-auto" />
+                                    <Edit3 className="h-3 w-3 ms-auto" />
                                 )}
                             </Button>
                             {enabledPackages
@@ -461,7 +462,7 @@ export default function LanguageManage({
                                     <Package className="h-4 w-4" />
                                     <span>{pkg.name}</span>
                                     {activeSource === pkg.package_name && (
-                                        <Edit3 className="h-3 w-3 ml-auto" />
+                                        <Edit3 className="h-3 w-3 ms-auto" />
                                     )}
                                 </Button>
                             ))}
@@ -481,7 +482,7 @@ export default function LanguageManage({
                                         {t('Edit translation keys and values for')} {currentLang?.name}
                                     </CardDescription>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <SearchInput
                                         value={searchTerm}
                                         onChange={setSearchTerm}
@@ -495,7 +496,7 @@ export default function LanguageManage({
                                         placeholder={t('Search translations...')}
                                     />
                                     <Select value={selectedLanguage} onValueChange={handleLanguageChange}>
-                                        <SelectTrigger className="w-48">
+                                        <SelectTrigger className="w-full sm:w-48">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -508,10 +509,10 @@ export default function LanguageManage({
                                                         className={!isEnabled ? "opacity-50" : ""}
                                                     >
                                                         <div className="flex items-center gap-2">
-                                                            <span>{getCountryFlag(language.countryCode)}</span>
+                                                            <CountryFlag countryCode={language.countryCode} />
                                                             <span>{language.name}</span>
                                                             {!isEnabled && (
-                                                                <Lock className="h-3 w-3 ml-auto text-muted-foreground" />
+                                                                <Lock className="h-3 w-3 ms-auto text-muted-foreground" />
                                                             )}
                                                         </div>
                                                     </SelectItem>
@@ -528,7 +529,7 @@ export default function LanguageManage({
                                     {isLoading ? (
                                         <div className="flex items-center justify-center py-8">
                                             <RefreshCw className="h-6 w-6 animate-spin" />
-                                            <span className="ml-2">{t('Loading translations...')}</span>
+                                            <span className="ms-2">{t('Loading translations...')}</span>
                                         </div>
                                     ) : currentTranslationsKeys.length === 0 ? (
                                         <div className="text-center py-8 text-muted-foreground">
@@ -536,11 +537,11 @@ export default function LanguageManage({
                                         </div>
                                     ) : (
                                         <div className="border rounded-lg">
-                                            <div className="grid grid-cols-5 gap-4 p-3 bg-muted/50 border-b font-medium text-sm">
+                                            <div className="hidden md:grid grid-cols-5 gap-4 p-3 bg-muted/50 border-b font-medium text-sm">
                                                 <div className="col-span-2">{t('Translation Key')}</div>
                                                 <div className="col-span-3">{t('Translation Value')}</div>
                                             </div>
-                                            <div className="max-h-[80vh] overflow-auto scrollbar-hover-only">
+                                            <div className="max-h-[55vh] min-h-[16rem] overflow-y-auto overscroll-contain scrollbar-hover-only">
                                                 {currentTranslationsKeys.map((key) => (
                                                     <TranslationItem
                                                         key={key}
@@ -569,7 +570,7 @@ export default function LanguageManage({
                                     {loadingPackages[activeSource] ? (
                                         <div className="flex items-center justify-center py-8">
                                             <RefreshCw className="h-6 w-6 animate-spin" />
-                                            <span className="ml-2">{t('Loading package translations...')}</span>
+                                            <span className="ms-2">{t('Loading package translations...')}</span>
                                         </div>
                                     ) : !packageTranslations[activeSource] || Object.keys(packageTranslations[activeSource]).length === 0 ? (
                                         <div className="text-center py-8 text-muted-foreground">
@@ -579,11 +580,11 @@ export default function LanguageManage({
                                     ) : (
                                         <>
                                             <div className="border rounded-lg">
-                                                <div className="grid grid-cols-5 gap-4 p-3 bg-muted/50 border-b font-medium text-sm">
+                                                <div className="hidden md:grid grid-cols-5 gap-4 p-3 bg-muted/50 border-b font-medium text-sm">
                                                     <div className="col-span-2">{t('Translation Key')}</div>
                                                     <div className="col-span-3">{t('Translation Value')}</div>
                                                 </div>
-                                                <div className="max-h-[80vh] overflow-auto scrollbar-hover-only">
+                                                <div className="max-h-[55vh] min-h-[16rem] overflow-y-auto overscroll-contain scrollbar-hover-only">
                                                     {currentTranslationsKeys.map((key) => (
                                                         <TranslationItem
                                                             key={key}

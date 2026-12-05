@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsSection } from '@/components/ui/settings-section';
 import { toast } from 'sonner';
 import { Cookie, Save, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -89,31 +89,20 @@ export default function CookieSettings({ userSettings, auth }: CookieSettingsPro
 
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Cookie className="h-5 w-5" />
-            {t('Cookie Settings')}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure cookie consent and privacy settings for your application')}
-          </p>
-        </div>
-        <div className="flex gap-2 order-2 rtl:order-1">
-          <Button onClick={downloadCookieData} variant="outline" size="sm">
-            <Download className="h-4 w-4 mr-2" />
-            {t('Download Cookie Data')}
-          </Button>
-          {canEdit && (
-            <Button onClick={saveSettings} disabled={isLoading} size="sm">
-              <Save className="h-4 w-4 mr-2" />
-              {isLoading ? t('Saving...') : t('Save Changes')}
-            </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
+    <SettingsSection
+      icon={Cookie}
+      title={t('Cookie Settings')}
+      description={t('Configure cookie consent and privacy settings for your application')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+      actions={
+        <Button onClick={downloadCookieData} variant="outline" size="sm">
+          <Download className="h-4 w-4" />
+          {t('Download Cookie Data')}
+        </Button>
+      }
+    >
         <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Enable Cookie Popup Switch */}
@@ -257,7 +246,6 @@ export default function CookieSettings({ userSettings, auth }: CookieSettingsPro
 
 
         </div>
-      </CardContent>
-    </Card>
+      </SettingsSection>
   );
 }

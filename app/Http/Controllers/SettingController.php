@@ -109,8 +109,8 @@ class SettingController extends Controller
                 'settings.dateFormat' => 'required|string|max:50',
                 'settings.timeFormat' => 'required|string|max:50',
                 'settings.calendarStartDay' => 'required|string|max:20',
-                'settings.enableRegistration' => 'required|string|in:on,off',
-                'settings.enableEmailVerification' => 'required|string|in:on,off',
+                'settings.enableRegistration' => 'sometimes|string|in:on,off',
+                'settings.enableEmailVerification' => 'sometimes|string|in:on,off',
                 'settings.termsConditionsUrl' => 'nullable|url|max:500',
             ], [
                 'settings.defaultLanguage.required' => __('Default language is required.'),
@@ -134,6 +134,11 @@ class SettingController extends Controller
             ]);
 
             $settings = $request->input('settings');
+
+            // Platform-wide options can only be changed by the super admin
+            if (!Auth::user()->hasRole('superadmin')) {
+                unset($settings['enableRegistration'], $settings['enableEmailVerification'], $settings['termsConditionsUrl']);
+            }
 
             foreach ($settings as $key => $value) {
                 setSetting($key, $value);
@@ -447,7 +452,7 @@ class SettingController extends Controller
         if(Auth::user()->can('edit-seo-settings'))
         {
             $request->validate([
-                'settings.metaKeywords' => 'required|string|max:500',
+                'settings.metaKeywords' => 'nullable|string|max:500',
                 'settings.metaTitle' => 'required|string|max:100',
                 'settings.metaDescription' => 'required|string|max:160',
                 'settings.metaImage' => 'nullable|string|max:500',
@@ -466,6 +471,7 @@ class SettingController extends Controller
             ]);
 
             $settings = $request->input('settings');
+            $settings['metaKeywords'] = $settings['metaKeywords'] ?? '';
             if (isset($settings['metaImage']) ) {
                 $settings['metaImage'] = basename($settings['metaImage']);
             }

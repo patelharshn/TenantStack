@@ -25,6 +25,28 @@ interface BrandContextType {
   getCompleteSidebarProps: () => { style: React.CSSProperties; className: string };
 }
 
+const hexToHslParts = (hex: string): [number, number, number] => {
+  const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#f87941';
+  const r = parseInt(clean.slice(1, 3), 16) / 255;
+  const g = parseInt(clean.slice(3, 5), 16) / 255;
+  const b = parseInt(clean.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4;
+    }
+    h /= 6;
+  }
+  return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+};
+
 const BrandContext = createContext<BrandContextType | undefined>(undefined);
 
 export function BrandProvider({ children }: { children: ReactNode }) {
@@ -67,36 +89,42 @@ export function BrandProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const primaryColor = getPrimaryColor();
-    const root = document.documentElement;
+    const applyBrandColors = () => {
+      const primaryColor = getPrimaryColor();
+      const [h, sat, rawLight] = hexToHslParts(primaryColor);
+      const isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark');
+      // Very dark brand colours (e.g. zinc) would vanish on a dark background, so lift them
+      const light = isDark && rawLight < 45 ? 70 : rawLight;
 
-    // Convert hex to HSL for CSS custom properties
-    const hexToHsl = (hex: string) => {
-      const r = parseInt(hex.slice(1, 3), 16) / 255;
-      const g = parseInt(hex.slice(3, 5), 16) / 255;
-      const b = parseInt(hex.slice(5, 7), 16) / 255;
+      // Readable text on top of the brand colour (works for light custom colours too)
+      const foreground = light > 68 ? '240 6% 10%' : '0 0% 98%';
+      const accent = isDark
+        ? `${h} ${Math.min(sat, 45)}% 18%`
+        : `${h} ${Math.min(sat, 90)}% 93%`;
+      const primary = `${h} ${sat}% ${light}%`;
 
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      let h = 0, s = 0, l = (max + min) / 2;
-
-      if (max !== min) {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-          case g: h = (b - r) / d + 2; break;
-          case b: h = (r - g) / d + 4; break;
-        }
-        h /= 6;
-      }
-
-      return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+      // Applied to <html> and <body>: body carries .dark/.light, whose rules would otherwise win
+      [document.documentElement, document.body].forEach((el) => {
+        el.style.setProperty('--primary', primary);
+        el.style.setProperty('--primary-foreground', foreground);
+        el.style.setProperty('--ring', primary);
+        el.style.setProperty('--accent', accent);
+        el.style.setProperty('--sidebar-primary', primary);
+        el.style.setProperty('--sidebar-primary-foreground', foreground);
+        el.style.setProperty('--sidebar-accent', accent);
+        el.style.setProperty('--sidebar-ring', primary);
+      });
     };
 
-    // Set CSS custom properties
-    root.style.setProperty('--primary', hexToHsl(primaryColor));
-    root.style.setProperty('--primary-foreground', '0 0% 98%');
+    applyBrandColors();
+
+    // Re-apply when the light/dark class changes (theme toggle / system mode)
+    const observer = new MutationObserver(applyBrandColors);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    const primaryColor = getPrimaryColor();
+    const root = document.documentElement;
 
     // Set global RTL direction
     const isRTL = settings.layoutDirection === 'rtl';
@@ -158,6 +186,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       existingStyle.textContent = '';
     }
 
+    return () => observer.disconnect();
   }, [settings.themeColor, settings.customColor, settings.layoutDirection, settings.themeMode]);
 
   const getSidebarStyles = (): React.CSSProperties => {

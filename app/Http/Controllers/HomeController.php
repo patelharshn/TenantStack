@@ -91,6 +91,30 @@ class HomeController extends Controller
 
     private function regularDashboard()
     {
-        return Inertia::render('dashboard');
+        $user = Auth::user();
+        $company = $user->type === 'company' ? $user : (User::find($user->created_by) ?? $user);
+
+        $plan = $company->active_plan ? Plan::find($company->active_plan) : null;
+        $totalUsers = User::where('created_by', $company->id)->count();
+        $usedStorageKb = (int) round(Media::where('created_by', $company->id)->sum('size') / 1024);
+
+        return Inertia::render('dashboard', [
+            'stats' => [
+                'total_users' => $totalUsers,
+                'active_users' => User::where('created_by', $company->id)->where('is_enable_login', true)->count(),
+                'user_limit' => (int) ($company->total_user ?? $plan?->number_of_users ?? 0),
+                'storage_used' => $usedStorageKb,
+                'storage_limit' => (int) ($company->storage_limit ?? $plan?->storage_limit ?? 0),
+            ],
+            'currentPlan' => $plan ? [
+                'id' => $plan->id,
+                'name' => $plan->name,
+                'free_plan' => (bool) $plan->free_plan,
+                'expire_date' => $company->plan_expire_date,
+                'is_trial' => (int) $company->is_trial_done === 2,
+            ] : null,
+            'recentUsers' => User::where('created_by', $company->id)->latest()->limit(6)
+                ->get(['id', 'name', 'email', 'is_enable_login', 'created_at']),
+        ]);
     }
 }

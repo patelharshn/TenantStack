@@ -115,7 +115,7 @@ export default function MediaPicker({
           onClick={() => setIsModalOpen(true)}
           disabled={readOnly || disabled}
         >
-          <ImageIcon className="h-4 w-4 mr-2" />
+          <ImageIcon className="h-4 w-4 me-2" />
           Browse
         </Button>
         {((multiple && Array.isArray(safeValue) && safeValue.length > 0) || (!multiple && safeValue)) && (
@@ -133,7 +133,7 @@ export default function MediaPicker({
 
       {/* Preview */}
       {showPreview && mediaUrls.length > 0 && (
-        <div className="grid grid-cols-4 gap-2 mt-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
           {mediaUrls.map((url, index) => {
             const fileType = getFileType(url);
             return (

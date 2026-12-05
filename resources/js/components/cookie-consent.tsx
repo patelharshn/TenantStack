@@ -103,7 +103,7 @@ export default function CookieConsent({ settings }: CookieConsentProps) {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 rtl:left-auto rtl:right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] animate-setup-enter">
+    <div className="fixed bottom-4 start-4 rtl:left-auto rtl:right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] animate-setup-enter">
       <div className="bg-card text-card-foreground border border-border rounded-xl shadow-lg overflow-hidden">
         {/* Compact Header */}
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
@@ -140,7 +140,7 @@ export default function CookieConsent({ settings }: CookieConsentProps) {
                 <button
                   type="button"
                   onClick={() => setShowDetails((prev) => !prev)}
-                  className="flex items-center gap-1.5 text-left text-xs font-medium text-foreground hover:text-primary transition-colors min-w-0"
+                  className="flex items-center gap-1.5 text-start text-xs font-medium text-foreground hover:text-primary transition-colors min-w-0"
                 >
                   <span className="truncate">
                     {settings.strictlyCookieTitle || t('Strictly Necessary Cookies')}

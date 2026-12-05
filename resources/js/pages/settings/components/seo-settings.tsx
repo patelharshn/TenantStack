@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -100,22 +101,14 @@ export default function SeoSettings({ userSettings, auth }: SeoSettingsProps) {
   };
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <h3 className="text-lg font-medium text-foreground">{t('SEO Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure SEO settings to improve your website\'s search engine visibility')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={Search}
+      title={t('SEO Settings')}
+      description={t('Configure SEO settings to improve your website\'s search engine visibility')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
       <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
@@ -272,6 +265,6 @@ export default function SeoSettings({ userSettings, auth }: SeoSettingsProps) {
           </div>
         </div>
       </div>
-    </div>
+    </SettingsSection>
   );
 }

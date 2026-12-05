@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -117,22 +118,14 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
   };
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <h3 className="text-lg font-medium text-foreground">{t('Brand Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("Customize your application's branding and appearance")}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={Palette}
+      title={t('Brand Settings')}
+      description={t("Customize your application's branding and appearance")}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
       <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
@@ -143,7 +136,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                 onClick={() => setActiveSection('logos')}
                 className="flex-1"
               >
-                <Upload className="h-4 w-4 mr-2" />
+                <Upload className="h-4 w-4 me-2" />
                 {t('Logos')}
               </Button>
               <Button
@@ -152,7 +145,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                 onClick={() => setActiveSection('text')}
                 className="flex-1"
               >
-                <FileText className="h-4 w-4 mr-2" />
+                <FileText className="h-4 w-4 me-2" />
                 {t('Text')}
               </Button>
               <Button
@@ -161,7 +154,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                 onClick={() => setActiveSection('theme')}
                 className="flex-1"
               >
-                <SettingsIcon className="h-4 w-4 mr-2" />
+                <SettingsIcon className="h-4 w-4 me-2" />
                 {t('Theme')}
               </Button>
             </div>
@@ -304,12 +297,12 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                   {/* Theme Color Section */}
                   <div className="space-y-4">
                     <div className="flex items-center">
-                      <Palette className="h-5 w-5 mr-2 text-muted-foreground" />
+                      <Palette className="h-5 w-5 me-2 text-muted-foreground" />
                       <h3 className="text-base font-medium text-foreground">{t('Theme Color')}</h3>
                     </div>
                     <Separator className="my-2" />
 
-                    <div className="grid grid-cols-6 gap-2">
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                       {Object.entries({ zinc: '#2f3035', blue: '#3b82f6', green: '#10b77f', purple: '#8b5cf6', orange: '#f87941', red: '#ef4444' }).map(([color, hex]) => (
                         <Button
                           key={color}
@@ -372,7 +365,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                   {/* Sidebar Section */}
                   <div className="space-y-4">
                     <div className="flex items-center">
-                      <SidebarIcon className="h-5 w-5 mr-2 text-muted-foreground" />
+                      <SidebarIcon className="h-5 w-5 me-2 text-muted-foreground" />
                       <h3 className="text-base font-medium text-foreground">{t('Sidebar')}</h3>
                     </div>
                     <Separator className="my-2" />
@@ -380,7 +373,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                     <div className="space-y-6">
                       <div>
                         <Label className="mb-2 block">{t('Sidebar Variant')}</Label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           {['inset', 'floating', 'minimal'].map((variant) => (
                             <Button
                               key={variant}
@@ -391,7 +384,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                             >
                               {variant.charAt(0).toUpperCase() + variant.slice(1)}
                               {settings.sidebarVariant === variant && (
-                                <Check className="h-4 w-4 ml-2" />
+                                <Check className="h-4 w-4 ms-2" />
                               )}
                             </Button>
                           ))}
@@ -400,7 +393,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
 
                       <div>
                         <Label className="mb-2 block">{t('Sidebar Style')}</Label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           {[
                             { id: 'plain', name: 'Plain' },
                             { id: 'colored', name: 'Colored' },
@@ -415,7 +408,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                             >
                               {style.name}
                               {settings.sidebarStyle === style.id && (
-                                <Check className="h-4 w-4 ml-2" />
+                                <Check className="h-4 w-4 ms-2" />
                               )}
                             </Button>
                           ))}
@@ -427,7 +420,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                   {/* Layout Section */}
                   <div className="space-y-4">
                     <div className="flex items-center">
-                      <Layout className="h-5 w-5 mr-2 text-muted-foreground" />
+                      <Layout className="h-5 w-5 me-2 text-muted-foreground" />
                       <h3 className="text-base font-medium text-foreground">{t('Layout')}</h3>
                     </div>
                     <Separator className="my-2" />
@@ -443,7 +436,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                         >
                           {t('Left-to-Right')}
                           {settings.layoutDirection === "ltr" && (
-                            <Check className="h-4 w-4 ml-2" />
+                            <Check className="h-4 w-4 ms-2" />
                           )}
                         </Button>
                         <Button
@@ -454,7 +447,7 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
                         >
                           {t('Right-to-Left')}
                           {settings.layoutDirection === "rtl" && (
-                            <Check className="h-4 w-4 ml-2" />
+                            <Check className="h-4 w-4 ms-2" />
                           )}
                         </Button>
                       </div>
@@ -498,6 +491,6 @@ export default function BrandSettings({ userSettings, auth }: BrandSettingsProps
           </div>
         </div>
       </div>
-    </div>
+    </SettingsSection>
   );
 }

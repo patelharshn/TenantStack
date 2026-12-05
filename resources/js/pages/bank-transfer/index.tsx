@@ -328,7 +328,7 @@ export default function BankTransferIndex({ requests }: Props) {
                                     {(() => {
                                         const activeFilters = [filters.status, filters.user_name].filter(Boolean).length;
                                         return activeFilters > 0 && (
-                                            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                                            <span className="absolute -top-2 -end-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
                                                 {activeFilters}
                                             </span>
                                         );
@@ -417,7 +417,7 @@ export default function BankTransferIndex({ requests }: Props) {
 
                     {viewingRequest && (
                         <div className="space-y-6">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <Label className="text-sm font-medium text-gray-500">{t('User')}</Label>
                                     <div className="mt-1">
@@ -461,7 +461,7 @@ export default function BankTransferIndex({ requests }: Props) {
                                             size="sm"
                                             onClick={() => downloadReceipt(viewingRequest.attachment)}
                                         >
-                                            <Download className="w-4 h-4 mr-2" />
+                                            <Download className="w-4 h-4 me-2" />
                                             {t('Download Receipt')}
                                         </Button>
                                     </div>

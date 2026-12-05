@@ -91,14 +91,14 @@ export function TimePicker({
           <Button
             variant="outline"
             className={cn(
-              'w-full justify-start text-left font-normal h-10',
+              'w-full justify-start text-start font-normal h-10',
               !value && 'text-muted-foreground',
               disabled && 'opacity-50 cursor-not-allowed'
             )}
             style={style}
             disabled={disabled}
           >
-            <Clock className="mr-2 h-4 w-4" />
+            <Clock className="me-2 h-4 w-4" />
             {value || (placeholder || t('Select time'))}
           </Button>
         </PopoverTrigger>
@@ -124,7 +124,7 @@ export function TimePicker({
                 ))}
               </div>
             </div>
-            <div className="border-l" />
+            <div className="border-s" />
             <div className="flex flex-col">
               <div className="text-xs font-semibold text-center py-3 border-b">{t('Minute')}</div>
               <div className="relative h-[200px] overflow-y-auto overflow-x-hidden" ref={minuteRef}>

@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { BillingToggle } from './components/billing-toggle';
+import { cn } from '@/lib/utils';
+import { Landmark, CreditCard, Wallet } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { formatAdminCurrency, formatStorage } from '@/utils/helpers';
 
@@ -162,24 +165,10 @@ export default function Subscribe({ plan, bankTransferEnabled, bankTransferInstr
 
             <div className="space-y-6">
                 <div className="flex items-center justify-center">
-                    <div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex items-center">
-                        {(['monthly', 'yearly'] as const).map((period) => (
-                            <button
-                                key={period}
-                                onClick={() => { setPricingPeriod(period); setCouponDiscount(null); }}
-                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                                    pricingPeriod === period
-                                        ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                                }`}
-                            >
-                                {period === 'monthly' ? t('Monthly') : t('Yearly')}
-                            </button>
-                        ))}
-                    </div>
+                    <BillingToggle value={pricingPeriod} onChange={(period) => { setPricingPeriod(period); setCouponDiscount(null); }} />
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     <Card>
                         <CardHeader>
                             <CardTitle>{plan.name}</CardTitle>
@@ -241,22 +230,34 @@ export default function Subscribe({ plan, bankTransferEnabled, bankTransferInstr
                             {hasPaymentMethod ? (
                                 <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
                                     {bankTransferOn && (
-                                        <div className="flex items-center space-x-3 p-3 border rounded-lg">
+                                        <Label
+                                            htmlFor="bank_transfer"
+                                            className={cn('flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors', paymentMethod === 'bank_transfer' ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'hover:bg-muted/50')}
+                                        >
                                             <RadioGroupItem value="bank_transfer" id="bank_transfer" />
-                                            <Label htmlFor="bank_transfer" className="cursor-pointer">{t('Bank Transfer')}</Label>
-                                        </div>
+                                            <Landmark className="h-5 w-5 text-muted-foreground" />
+                                            <span className="font-medium">{t('Bank Transfer')}</span>
+                                        </Label>
                                     )}
                                     {stripeEnabled && (
-                                        <div className="flex items-center space-x-3 p-3 border rounded-lg">
+                                        <Label
+                                            htmlFor="stripe"
+                                            className={cn('flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors', paymentMethod === 'stripe' ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'hover:bg-muted/50')}
+                                        >
                                             <RadioGroupItem value="stripe" id="stripe" />
-                                            <Label htmlFor="stripe" className="cursor-pointer">{t('Stripe')}</Label>
-                                        </div>
+                                            <CreditCard className="h-5 w-5 text-muted-foreground" />
+                                            <span className="font-medium">{t('Stripe')}</span>
+                                        </Label>
                                     )}
                                     {paypalEnabled && (
-                                        <div className="flex items-center space-x-3 p-3 border rounded-lg">
+                                        <Label
+                                            htmlFor="paypal"
+                                            className={cn('flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors', paymentMethod === 'paypal' ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'hover:bg-muted/50')}
+                                        >
                                             <RadioGroupItem value="paypal" id="paypal" />
-                                            <Label htmlFor="paypal" className="cursor-pointer">{t('PayPal')}</Label>
-                                        </div>
+                                            <Wallet className="h-5 w-5 text-muted-foreground" />
+                                            <span className="font-medium">{t('PayPal')}</span>
+                                        </Label>
                                     )}
                                 </RadioGroup>
                             ) : (
@@ -284,7 +285,7 @@ export default function Subscribe({ plan, bankTransferEnabled, bankTransferInstr
                                 </div>
                             )}
 
-                            <Button className="w-full" onClick={handleSubscribe} disabled={!paymentMethod || isSubmitting}>
+                            <Button size="lg" className="w-full" onClick={handleSubscribe} disabled={!paymentMethod || isSubmitting}>
                                 {isSubmitting ? t('Processing...') : t('Subscribe')}
                             </Button>
                         </CardContent>

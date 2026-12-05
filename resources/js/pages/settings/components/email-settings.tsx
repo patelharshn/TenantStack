@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -143,22 +144,14 @@ export default function EmailSettings({ userSettings, auth, emailProviders = {} 
   };
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <h3 className="text-lg font-medium text-foreground">{t('Email Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure email server settings for system notifications and communications')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={Mail}
+      title={t('Email Settings')}
+      description={t('Configure email server settings for system notifications and communications')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
       <div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Email Settings */}
@@ -240,14 +233,14 @@ export default function EmailSettings({ userSettings, auth, emailProviders = {} 
                         onChange={(e) => handleChange('password', e.target.value)}
                         disabled={!canEdit}
                         placeholder="••••••••••••"
-                        className="pr-10"
+                        className="pe-10"
                       />
                       {canEdit && (
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                           onClick={() => setShowPassword(!showPassword)}
                         >
                           {showPassword ? (
@@ -336,12 +329,12 @@ export default function EmailSettings({ userSettings, auth, emailProviders = {} 
                 >
                   {isSending ? (
                     <>
-                      <span className="animate-spin mr-2">◌</span>
+                      <span className="animate-spin me-2">◌</span>
                       {t("Sending...")}
                     </>
                   ) : (
                     <>
-                      <Send className="h-4 w-4 mr-2" />
+                      <Send className="h-4 w-4 me-2" />
                       {t("Send Test Email")}
                     </>
                   )}
@@ -352,6 +345,6 @@ export default function EmailSettings({ userSettings, auth, emailProviders = {} 
         </div>
       </div>
       </div>
-    </div>
+    </SettingsSection>
   );
 }

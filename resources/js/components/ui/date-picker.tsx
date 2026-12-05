@@ -81,12 +81,12 @@ export function DatePicker({
           <Button
             variant="outline"
             className={cn(
-              'w-full justify-start text-left font-normal h-10',
+              'w-full justify-start text-start font-normal h-10',
               !value && 'text-muted-foreground'
             )}
             style={style}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="me-2 h-4 w-4" />
             {value && selectedDate ? formatValue(selectedDate) : (placeholder || t('Select date'))}
           </Button>
         </PopoverTrigger>

@@ -11,17 +11,6 @@ function GuestContent({ children }: PropsWithChildren) {
     
     return (
         <>
-        <Head>
-            {companyAllSetting?.metaKeywords && (
-                <meta name="keywords" content={companyAllSetting.metaKeywords} />
-            )}
-            {companyAllSetting?.metaDescription && (
-                <meta name="description" content={companyAllSetting.metaDescription} />
-            )}
-            {companyAllSetting?.metaImage && (
-                <meta property="og:image" content={companyAllSetting.metaImage} />
-            )}
-        </Head>
         <div className="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-background">
             <div>
                 <Link href="/">

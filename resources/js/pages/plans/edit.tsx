@@ -1,7 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import AuthenticatedLayout from '@/layouts/authenticated-layout';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import PlanForm from './form';
@@ -48,11 +47,7 @@ export default function EditPlan({ plan }: Props) {
         >
             <Head title={t('Edit Plan')} />
 
-            <Card>
-                <CardContent className="pt-6">
-                    <PlanForm plan={plan} isEdit={true} />
-                </CardContent>
-            </Card>
+            <PlanForm plan={plan} isEdit={true} />
         </AuthenticatedLayout>
     );
 }

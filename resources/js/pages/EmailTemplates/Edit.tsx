@@ -148,7 +148,7 @@ export default function Edit() {
                                 </div>
                                 <div className="flex justify-end">
                                     <Button type="submit" disabled={templateForm.processing} className="w-full sm:w-auto">
-                                        <Save className="h-4 w-4 mr-2" />
+                                        <Save className="h-4 w-4 me-2" />
                                         {templateForm.processing ? t('Saving...') : t('Save Changes')}
                                     </Button>
                                 </div>
@@ -215,7 +215,7 @@ export default function Edit() {
                                 </div>
                                 <div className="flex justify-end">
                                     <Button type="submit" disabled={contentForm.processing} className="w-full sm:w-auto">
-                                         <Save className="h-4 w-4 mr-2" />
+                                         <Save className="h-4 w-4 me-2" />
                                         {contentForm.processing ? t('Saving...') : t('Save Changes')}
                                     </Button>
                                 </div>

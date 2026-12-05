@@ -2,7 +2,7 @@
 
 return [
 
-    'run_demo_seeder' => true,
+    'run_demo_seeder' => false,
     'product_type' => 'saas',
 
     /*

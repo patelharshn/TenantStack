@@ -37,7 +37,7 @@ class RoleController extends Controller
     public function create()
     {
         if(Auth::user()->can('create-roles')){
-            $allPermissions = Auth::user()->getAllPermissions()->select('id', 'name', 'label', 'add_on', 'module');
+            $allPermissions = Auth::user()->getAllPermissions()->where('module', '!=', 'plans')->select('id', 'name', 'label', 'add_on', 'module');
             $permissions = $allPermissions->groupBy('add_on')
                 ->filter(function ($addOnPermissions, $addOn) {
                     return $addOn === 'general' || Module_is_active($addOn);
@@ -71,7 +71,7 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         if(Auth::user()->can('edit-roles')){
-            $allPermissions = Auth::user()->getAllPermissions()->select('id', 'name', 'label', 'add_on', 'module','editable');
+            $allPermissions = Auth::user()->getAllPermissions()->where('module', '!=', 'plans')->select('id', 'name', 'label', 'add_on', 'module','editable');
             $permissions = $allPermissions->groupBy('add_on')
                 ->filter(function ($addOnPermissions, $addOn) {
                     return $addOn === 'general' || Module_is_active($addOn);

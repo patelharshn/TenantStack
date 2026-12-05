@@ -75,7 +75,7 @@ export default function Create() {
             <Card>
                 <CardContent className="pt-6">
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <Label htmlFor="name">{t('Name')}</Label>
                                 <Input
@@ -143,7 +143,7 @@ export default function Create() {
                                                             {module}
                                                         </Label>
                                                     </div>
-                                                    <div className="grid grid-cols-3 gap-2">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                                                         {(modulePermissions as any).map((permission: any) => (
                                                             <div key={permission.name} className="flex items-center space-x-2">
                                                                 <Checkbox

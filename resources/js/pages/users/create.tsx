@@ -69,7 +69,7 @@ export default function Create({ onSuccess, roles = {} }: CreateUserProps) {
                         error={errors.mobile_no}
                     />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <Label htmlFor="password">{t('Password')}</Label>
                         <Input
@@ -95,7 +95,7 @@ export default function Create({ onSuccess, roles = {} }: CreateUserProps) {
                         <InputError message={errors.password_confirmation} />
                     </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {auth.user?.type !== 'superadmin' && (
                         <div>
                             <Label htmlFor="type">{t('Role')}</Label>

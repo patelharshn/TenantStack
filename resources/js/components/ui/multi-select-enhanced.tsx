@@ -68,10 +68,10 @@ export function MultiSelectEnhanced({
           {value.length > 0 ? (
             <div className="flex flex-wrap gap-1 pointer-events-none">
               {selectedOptions.slice(0, 2).map(option => (
-                <Badge key={option.value} variant="secondary" className="mr-1">
+                <Badge key={option.value} variant="secondary" className="me-1">
                   {option.label}
                   <div
-                    className="ml-1 h-auto p-0 pointer-events-auto cursor-pointer hover:bg-gray-100 rounded"
+                    className="ms-1 h-auto p-0 pointer-events-auto cursor-pointer hover:bg-gray-100 rounded"
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
@@ -89,14 +89,14 @@ export function MultiSelectEnhanced({
           ) : (
             <span className="text-muted-foreground">{placeholder || t('Select...')}</span>
           )}
-          <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
         <div className="flex flex-col">
           {searchable && (
             <div className="flex items-center border-b px-3 py-2">
-              <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+              <Search className="me-2 h-4 w-4 shrink-0 opacity-50" />
               <Input
                 placeholder={t('Search...')}
                 value={search}
@@ -132,7 +132,7 @@ export function MultiSelectEnhanced({
                   >
                     <Check
                       className={cn(
-                        "mr-2 h-4 w-4",
+                        "me-2 h-4 w-4",
                         isSelected ? "opacity-100" : "opacity-0"
                       )}
                     />

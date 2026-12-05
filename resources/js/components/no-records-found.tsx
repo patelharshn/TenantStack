@@ -55,7 +55,7 @@ export default function NoRecordsFound({
             ) : (
                 hasCreatePermission && onCreateClick && (
                     <Button onClick={onCreateClick}>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <Plus className="h-4 w-4 me-2" />
                         {createButtonText || t('Create')}
                     </Button>
                 )

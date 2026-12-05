@@ -1,7 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import AuthenticatedLayout from '@/layouts/authenticated-layout';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import PlanForm from './form';
@@ -29,11 +28,7 @@ export default function CreatePlan() {
         >
             <Head title={t('Create Plan')} />
 
-            <Card className="w-full">
-                <CardContent className="pt-4 sm:pt-6">
-                    <PlanForm />
-                </CardContent>
-            </Card>
+            <PlanForm />
         </AuthenticatedLayout>
     );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Globe, Settings, Plus } from 'lucide-react';
 import { usePage, router } from '@inertiajs/react';
+import { CountryFlag } from '@/components/ui/country-flag';
 import { CreateLanguageModal } from './create-language-modal';
 import languagesData from '@/../lang/language.json';
 
@@ -38,9 +39,9 @@ export function LanguageSwitcher() {
             flag: getCountryFlag(lang.countryCode)
         }));
 
-    // Check if user is company
-    const isCompany = auth?.user?.roles?.some((role: any) =>
-        role.name === 'company' || role === 'company'
+    // Only the super admin can create/manage languages
+    const isSuperAdmin = auth?.user?.roles?.some((role: any) =>
+        role.name === 'superadmin' || role === 'superadmin'
     );
 
     useEffect(() => {
@@ -75,20 +76,22 @@ export function LanguageSwitcher() {
                 <SelectTrigger className="w-auto border-none shadow-none bg-transparent hover:bg-muted/50">
                     <div className="flex items-center gap-2">
                         <Globe className="h-4 w-4" />
-                        <span className="text-sm">{currentLang.flag}</span>
+                        <CountryFlag countryCode={currentLang.countryCode} />
                         <span className="text-sm">{currentLang.name}</span>
                     </div>
                 </SelectTrigger>
                 <SelectContent align="end">
+                    <div className="max-h-48 overflow-y-auto overscroll-contain">
                     {languages.map((language: Language) => (
                         <SelectItem key={language.code} value={language.code}>
                             <div className="flex items-center gap-2">
-                                <span>{language.flag}</span>
+                                <CountryFlag countryCode={language.countryCode} />
                                 <span>{language.name}</span>
                             </div>
                         </SelectItem>
                     ))}
-                    {isCompany && (
+                    </div>
+                    {isSuperAdmin && (
                         <>
                             <div className="border-t my-1" />
                             <SelectItem value="create_language">

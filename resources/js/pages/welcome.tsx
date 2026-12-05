@@ -357,14 +357,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
 
     return (
         <>
-            <Head title={appName}>
-                {adminAllSetting?.metaKeywords && (
-                    <meta name="keywords" content={adminAllSetting.metaKeywords} />
-                )}
-                {adminAllSetting?.metaDescription && (
-                    <meta name="description" content={adminAllSetting.metaDescription} />
-                )}
-            </Head>
+            <Head title={adminAllSetting?.metaTitle || appName} />
 
             <div className="min-h-screen bg-[#fdfcfc] text-[#2f3035] flex flex-col">
                 {/* 1. Header / Navigation */}
@@ -381,7 +374,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                 />
                             ) : (
                                 <>
-                                    <ApplicationLogo className="h-8 w-auto text-[#f87941] fill-current" />
+                                    <ApplicationLogo className="h-8 w-auto text-primary fill-current" />
                                     <span className="font-bold text-base tracking-tight text-[#2f3035]">
                                         {appName}
                                     </span>
@@ -437,7 +430,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                             <button
                                                 type="button"
                                                 onClick={() => setMoreOpen((prev) => !prev)}
-                                                className="inline-flex items-center gap-1 text-[#2f3035] font-semibold hover:text-[#f87941] transition-colors"
+                                                className="inline-flex items-center gap-1 text-[#2f3035] font-semibold hover:text-primary transition-colors"
                                             >
                                                 <span>{t('More')}</span>
                                                 <ChevronDown
@@ -448,7 +441,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                             </button>
 
                                             {moreOpen && (
-                                                <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] shadow-lg py-1.5 z-50">
+                                                <div className="absolute end-0 mt-2 w-48 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] shadow-lg py-1.5 z-50">
                                                     {overflowMenus.map((menu, idx) => {
                                                         const external = isExternalHref(menu.href);
                                                         return (
@@ -458,7 +451,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                                 target={external ? '_blank' : undefined}
                                                                 rel={external ? 'noopener noreferrer' : undefined}
                                                                 onClick={() => setMoreOpen(false)}
-                                                                className="block px-4 py-2 text-sm text-[#2f3035] hover:bg-[#e6e4e6]/45 hover:text-[#f87941] transition-colors truncate"
+                                                                className="block px-4 py-2 text-sm text-[#2f3035] hover:bg-[#e6e4e6]/45 hover:text-primary transition-colors truncate"
                                                             >
                                                                 {menu.label}
                                                             </a>
@@ -478,7 +471,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                 {isAuthenticated ? (
                                     <Link
                                         href={route('dashboard')}
-                                        className="inline-flex items-center gap-2 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors"
+                                        className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors"
                                     >
                                         <span>{t('Dashboard')}</span>
                                         <ArrowRight className="h-4 w-4" />
@@ -494,7 +487,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                         {canRegister && (
                                             <Link
                                                 href={route('register')}
-                                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                                className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary/90 px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
                                             >
                                                 <span>{headerCtaText}</span>
                                                 <ArrowRight className="h-4 w-4" />
@@ -543,7 +536,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                     <Link
                                         href={route('dashboard')}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors"
+                                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors"
                                     >
                                         <span>{t('Dashboard')}</span>
                                         <ArrowRight className="h-4 w-4" />
@@ -561,7 +554,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                             <Link
                                                 href={route('register')}
                                                 onClick={() => setMobileMenuOpen(false)}
-                                                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary hover:bg-primary/90 px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
                                             >
                                                 <span>{headerCtaText}</span>
                                                 <ArrowRight className="h-4 w-4" />
@@ -579,8 +572,8 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                     <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                         <div className="lg:col-span-7 space-y-6">
                             {heroBadge && (
-                                <div className="inline-flex items-center gap-2 rounded-full bg-[#f9b095]/20 border border-[#f9b095] px-3.5 py-1 text-xs font-semibold text-[#2f3035]">
-                                    <span className="h-2 w-2 rounded-full bg-[#f87941]" />
+                                <div className="inline-flex items-center gap-2 rounded-full bg-primary/20 border border-primary/40 px-3.5 py-1 text-xs font-semibold text-[#2f3035]">
+                                    <span className="h-2 w-2 rounded-full bg-primary" />
                                     <span>{heroBadge}</span>
                                 </div>
                             )}
@@ -597,7 +590,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                 {isAuthenticated ? (
                                     <Link
                                         href={route('dashboard')}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
                                     >
                                         <span>{t('Go to Dashboard')}</span>
                                         <ArrowRight className="h-4 w-4" />
@@ -607,7 +600,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                         {canRegister && (
                                             <Link
                                                 href={route('register')}
-                                                className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                                className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
                                             >
                                                 <span>{heroPrimaryBtn}</span>
                                                 <ArrowRight className="h-4 w-4" />
@@ -629,7 +622,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                 <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-medium text-[#6f7075]">
                                     {heroHighlights.map((hl, idx) => (
                                         <span key={idx} className="inline-flex items-center gap-1.5">
-                                            <ShieldCheck className="h-4 w-4 text-[#f87941]" />
+                                            <ShieldCheck className="h-4 w-4 text-primary" />
                                             {hl}
                                         </span>
                                     ))}
@@ -650,7 +643,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                 {appName}
                                             </h3>
                                         </div>
-                                        <span className="rounded-full bg-[#f9b095]/25 border border-[#f9b095] px-2.5 py-0.5 text-xs font-semibold text-[#f87941]">
+                                        <span className="rounded-full bg-primary/25 border border-primary/40 px-2.5 py-0.5 text-xs font-semibold text-primary">
                                             {heroCardBadge}
                                         </span>
                                     </div>
@@ -664,7 +657,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                         </div>
                                         <div className="rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3">
                                             <span className="text-xs text-[#6f7075]">{t('Gateways')}</span>
-                                            <p className="text-xl font-bold text-[#f87941] mt-1">3</p>
+                                            <p className="text-xl font-bold text-primary mt-1">3</p>
                                         </div>
                                     </div>
 
@@ -674,7 +667,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                 key={idx}
                                                 className="flex items-center gap-2.5 rounded-lg bg-[#e6e4e6]/35 px-3 py-2 text-xs font-medium text-[#2f3035]"
                                             >
-                                                <Check className="h-3.5 w-3.5 text-[#f87941] shrink-0" />
+                                                <Check className="h-3.5 w-3.5 text-primary shrink-0" />
                                                 <span>{item}</span>
                                             </div>
                                         ))}
@@ -690,7 +683,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                     <section id="features" className="py-16 sm:py-20 px-4 sm:px-6 bg-[#e6e4e6]/25 border-b border-[#e6e4e6]">
                         <div className="max-w-6xl mx-auto">
                             <div className="text-center max-w-2xl mx-auto mb-12">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                <span className="text-xs font-bold uppercase tracking-wider text-primary">
                                     {featuresTag}
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
@@ -704,9 +697,9 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                     return (
                                         <div
                                             key={idx}
-                                            className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-6 hover:border-[#f9b095] transition-colors"
+                                            className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-6 hover:border-primary/40 transition-colors"
                                         >
-                                            <div className="h-10 w-10 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center mb-4">
+                                            <div className="h-10 w-10 rounded-lg bg-primary/20 text-primary flex items-center justify-center mb-4">
                                                 <Icon className="h-5 w-5" />
                                             </div>
                                             <h3 className="text-base font-bold text-[#2f3035] mb-1.5">
@@ -729,7 +722,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                         <div className="max-w-6xl mx-auto">
                             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                                 <div>
-                                    <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
                                         {pricingTag}
                                     </span>
                                     <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-1">
@@ -779,7 +772,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                 key={plan.id}
                                                 className={`rounded-2xl border p-6 flex flex-col justify-between bg-[#fdfcfc] ${
                                                     isHighlighted
-                                                        ? 'border-[#f87941] ring-1 ring-[#f87941]'
+                                                        ? 'border-primary ring-1 ring-primary'
                                                         : 'border-[#e6e4e6]'
                                                 }`}
                                             >
@@ -789,7 +782,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                             {plan.name}
                                                         </h3>
                                                         {plan.trial && plan.trial_days ? (
-                                                            <span className="rounded-full bg-[#f9b095]/25 border border-[#f9b095] px-2.5 py-0.5 text-xs font-semibold text-[#f87941]">
+                                                            <span className="rounded-full bg-primary/25 border border-primary/40 px-2.5 py-0.5 text-xs font-semibold text-primary">
                                                                 {plan.trial_days} {t('Days Trial')}
                                                             </span>
                                                         ) : null}
@@ -821,7 +814,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
 
                                                     <ul className="space-y-2.5 text-sm text-[#2f3035] mb-6">
                                                         <li className="flex items-center gap-2.5">
-                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <Check className="h-4 w-4 text-primary shrink-0" />
                                                             <span>
                                                                 {plan.number_of_users === -1
                                                                     ? t('Unlimited Users')
@@ -829,7 +822,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                             </span>
                                                         </li>
                                                         <li className="flex items-center gap-2.5">
-                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <Check className="h-4 w-4 text-primary shrink-0" />
                                                             <span>
                                                                 {plan.storage_limit
                                                                     ? `${plan.storage_limit} MB ${t('Storage')}`
@@ -837,7 +830,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                             </span>
                                                         </li>
                                                         <li className="flex items-center gap-2.5">
-                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <Check className="h-4 w-4 text-primary shrink-0" />
                                                             <span>{t('Full Role & Permission Access')}</span>
                                                         </li>
                                                     </ul>
@@ -853,7 +846,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                     }
                                                     className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                                                         isHighlighted
-                                                            ? 'bg-[#f87941] hover:bg-[#e0652f] text-[#fdfcfc]'
+                                                            ? 'bg-primary hover:bg-primary/90 text-[#fdfcfc]'
                                                             : 'bg-[#2f3035] hover:bg-[#2f3035]/90 text-[#fdfcfc]'
                                                     }`}
                                                 >
@@ -882,7 +875,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                     <section id="how-it-works" className="py-16 sm:py-20 px-4 sm:px-6 bg-[#e6e4e6]/25 border-b border-[#e6e4e6]">
                         <div className="max-w-6xl mx-auto">
                             <div className="text-center max-w-xl mx-auto mb-12">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                <span className="text-xs font-bold uppercase tracking-wider text-primary">
                                     {stepsTag}
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
@@ -896,7 +889,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                         key={idx}
                                         className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-6"
                                     >
-                                        <span className="inline-block text-xs font-bold font-mono text-[#f87941] bg-[#f9b095]/20 border border-[#f9b095] rounded-md px-2.5 py-1 mb-4">
+                                        <span className="inline-block text-xs font-bold font-mono text-primary bg-primary/20 border border-primary/40 rounded-md px-2.5 py-1 mb-4">
                                             {s.num}
                                         </span>
                                         <h3 className="text-base font-bold text-[#2f3035] mb-1.5">
@@ -918,7 +911,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                             <div className="lg:col-span-5 space-y-5">
                                 <div>
-                                    <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
                                         {contactTag}
                                     </span>
                                     <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
@@ -931,7 +924,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
 
                                 <div className="space-y-3 pt-2">
                                     <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
-                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                        <div className="h-9 w-9 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
                                             <Mail className="h-4 w-4" />
                                         </div>
                                         <div>
@@ -943,7 +936,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                     </div>
 
                                     <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
-                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                        <div className="h-9 w-9 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
                                             <Clock className="h-4 w-4" />
                                         </div>
                                         <div>
@@ -955,7 +948,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                     </div>
 
                                     <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
-                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                        <div className="h-9 w-9 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0">
                                             <MessageSquare className="h-4 w-4" />
                                         </div>
                                         <div>
@@ -986,7 +979,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                     setContactForm((prev) => ({ ...prev, name: e.target.value }))
                                                 }
                                                 placeholder={t('John Doe')}
-                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-primary"
                                             />
                                         </div>
                                         <div className="space-y-1.5">
@@ -1001,7 +994,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                     setContactForm((prev) => ({ ...prev, email: e.target.value }))
                                                 }
                                                 placeholder="you@company.com"
-                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-primary"
                                             />
                                         </div>
                                     </div>
@@ -1018,7 +1011,7 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                 setContactForm((prev) => ({ ...prev, subject: e.target.value }))
                                             }
                                             placeholder={t('How can we help?')}
-                                            className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                            className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-primary"
                                         />
                                     </div>
 
@@ -1034,14 +1027,14 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                 setContactForm((prev) => ({ ...prev, message: e.target.value }))
                                             }
                                             placeholder={t('Write your message here...')}
-                                            className="w-full rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                            className="w-full rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3 text-sm text-[#2f3035] focus:outline-none focus:border-primary"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
                                         disabled={contactSubmitting}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
                                     >
                                         <Send className="h-4 w-4" />
                                         <span>{contactSubmitting ? t('Sending...') : t('Send Message')}</span>
@@ -1056,8 +1049,8 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                 {showNewsletter && (
                     <section id="newsletter" className="py-14 px-4 sm:px-6 bg-[#2f3035] text-[#fdfcfc]">
                         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-                            <div className="text-center md:text-left">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#f9b095]">
+                            <div className="text-center md:text-start">
+                                <span className="text-xs font-bold uppercase tracking-wider text-primary">
                                     {newsletterTag}
                                 </span>
                                 <h2 className="text-2xl font-bold mt-1">{newsletterTitle}</h2>
@@ -1074,12 +1067,12 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                     value={newsletterEmail}
                                     onChange={(e) => setNewsletterEmail(e.target.value)}
                                     placeholder={newsletterPlaceholder}
-                                    className="h-11 w-full sm:w-64 rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-[#fdfcfc] placeholder:text-[#b1b1b1] focus:outline-none focus:border-[#f87941]"
+                                    className="h-11 w-full sm:w-64 rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-[#fdfcfc] placeholder:text-[#b1b1b1] focus:outline-none focus:border-primary"
                                 />
                                 <button
                                     type="submit"
                                     disabled={newsletterSubmitting}
-                                    className="h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-60 px-5 text-sm font-semibold text-[#fdfcfc] transition-colors shrink-0"
+                                    className="h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-60 px-5 text-sm font-semibold text-[#fdfcfc] transition-colors shrink-0"
                                 >
                                     <span>{newsletterSubmitting ? t('Subscribing...') : newsletterBtn}</span>
                                     <ArrowRight className="h-4 w-4" />

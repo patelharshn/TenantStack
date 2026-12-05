@@ -77,13 +77,13 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                 <div className="w-full max-w-4xl lg:hidden mb-3 bg-[#fdfcfc] border border-[#e6e4e6] rounded-xl px-4 py-3">
                     <div className="flex items-center justify-between text-xs font-semibold mb-2">
                         <span>{steps[currentIndex]?.title}</span>
-                        <span className="text-[#f87941]">
+                        <span className="text-primary">
                             {currentIndex + 1} / {steps.length}
                         </span>
                     </div>
                     <div className="h-1.5 w-full bg-[#e6e4e6] rounded-full overflow-hidden">
                         <div
-                            className="h-full bg-[#f87941] rounded-full transition-all duration-300"
+                            className="h-full bg-primary rounded-full transition-all duration-300"
                             style={{ width: `${((currentIndex + 1) / steps.length) * 100}%` }}
                         />
                     </div>
@@ -95,7 +95,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                     <aside className="hidden lg:flex lg:col-span-4 bg-[#2f3035] text-[#fdfcfc] p-6 flex-col justify-between">
                         <div>
                             <div className="flex items-center gap-2.5 mb-8">
-                                <div className="h-8 w-8 rounded-lg bg-[#f87941] flex items-center justify-center text-[#fdfcfc]">
+                                <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-[#fdfcfc]">
                                     <Box className="h-4 w-4" />
                                 </div>
                                 <span className="font-bold text-sm tracking-wide uppercase text-[#fdfcfc]">
@@ -114,7 +114,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                             key={item.id}
                                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all ${
                                                 isCurrent
-                                                    ? 'bg-[#f87941] text-[#fdfcfc] font-semibold'
+                                                    ? 'bg-primary text-[#fdfcfc] font-semibold'
                                                     : isCompleted
                                                     ? 'text-[#fdfcfc]/85'
                                                     : 'text-[#b1b1b1]/70'
@@ -125,7 +125,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                                     isCompleted
                                                         ? 'bg-[#16A34A] border-[#16A34A] text-white'
                                                         : isCurrent
-                                                        ? 'bg-[#fdfcfc] border-[#fdfcfc] text-[#f87941]'
+                                                        ? 'bg-[#fdfcfc] border-[#fdfcfc] text-primary'
                                                         : 'border-[#b1b1b1]/30 text-[#b1b1b1]/70'
                                                 }`}
                                             >
@@ -143,7 +143,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                         </div>
 
                         <div className="pt-4 border-t border-white/10 flex items-center gap-2 text-xs text-[#b1b1b1]">
-                            <span className="h-2 w-2 rounded-full bg-[#f87941]" />
+                            <span className="h-2 w-2 rounded-full bg-primary" />
                             <span>
                                 {t('Step')} {currentIndex + 1} / {steps.length}
                             </span>
@@ -166,7 +166,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                             : t('System is up to date')}
                                     </p>
                                 </div>
-                                <span className="hidden sm:inline-flex shrink-0 rounded-full bg-[#f9b095]/20 border border-[#f9b095]/60 px-2.5 py-1 text-xs font-semibold text-[#f87941]">
+                                <span className="hidden sm:inline-flex shrink-0 rounded-full bg-primary/20 border border-primary/60 px-2.5 py-1 text-xs font-semibold text-primary">
                                     {currentIndex + 1} / {steps.length}
                                 </span>
                             </div>
@@ -212,7 +212,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                         <div className="rounded-xl border border-[#e6e4e6] overflow-hidden">
                                             <div className="px-4 py-2.5 bg-[#e6e4e6]/35 border-b border-[#e6e4e6] text-xs font-semibold text-[#2f3035] flex items-center justify-between">
                                                 <span>{t('Migrations to run')}</span>
-                                                <span className="font-mono text-[#f87941]">{pendingMigrations.length}</span>
+                                                <span className="font-mono text-primary">{pendingMigrations.length}</span>
                                             </div>
                                             <div className="max-h-48 overflow-y-auto divide-y divide-[#e6e4e6] bg-[#fdfcfc]">
                                                 {pendingMigrations.map((migration, index) => (
@@ -226,8 +226,8 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                             </div>
                                         </div>
 
-                                        <div className="bg-[#f9b095]/20 border border-[#f9b095] rounded-xl p-3.5 flex items-center gap-2.5 text-xs text-[#2f3035]">
-                                            <AlertTriangle className="h-4 w-4 text-[#f87941] shrink-0" />
+                                        <div className="bg-primary/20 border border-primary/40 rounded-xl p-3.5 flex items-center gap-2.5 text-xs text-[#2f3035]">
+                                            <AlertTriangle className="h-4 w-4 text-primary shrink-0" />
                                             <span>
                                                 {t('Please backup your database before proceeding and do not close this page.')}
                                             </span>
@@ -252,7 +252,7 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                     <Button
                                         onClick={runUpdate}
                                         disabled={updating}
-                                        className="bg-[#f87941] hover:bg-[#e0652f] text-[#fdfcfc] font-semibold px-5"
+                                        className="bg-primary hover:bg-primary/90 text-[#fdfcfc] font-semibold px-5"
                                     >
                                         {updating ? t('Updating...') : t('Run Update')}
                                     </Button>

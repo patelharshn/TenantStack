@@ -234,7 +234,7 @@ export default function ContactsIndex({ contacts }: Props) {
                     </DialogHeader>
                     {viewContact && (
                         <div className="space-y-3 text-sm">
-                            <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-xs">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-xs">
                                 <div>
                                     <span className="text-muted-foreground block">{t('Name')}</span>
                                     <span className="font-semibold text-foreground">{viewContact.name}</span>
@@ -247,7 +247,7 @@ export default function ContactsIndex({ contacts }: Props) {
                             <div className="rounded-lg border p-3.5 text-sm whitespace-pre-wrap leading-relaxed">
                                 {viewContact.message}
                             </div>
-                            <div className="text-xs text-muted-foreground text-right">
+                            <div className="text-xs text-muted-foreground text-end">
                                 {formatDate(viewContact.created_at)}
                             </div>
                         </div>

@@ -16,7 +16,11 @@ class PlanController extends Controller
 {
     public function index()
     {
-        if (Auth::user()->can('manage-plans')) {
+        // Company staff are redirected here when the company has no active plan,
+        // so they may view the list (but cannot purchase).
+        $isCompanyStaff = !in_array(Auth::user()->type, ['superadmin', 'company']);
+
+        if (Auth::user()->can('manage-plans') || $isCompanyStaff) {
             $user = Auth::user();
 
             $plans = Plan::query()
@@ -42,6 +46,7 @@ class PlanController extends Controller
             return Inertia::render('plans/index', [
                 'plans' => $plans,
                 'canCreate' => ($user->can('create-plans') && $user->hasRole('superadmin')),
+                'canSubscribe' => !$isCompanyStaff,
                 'bankTransferEnabled' => $adminSettings['bankTransferEnabled'] ?? false,
                 'bankTransferInstructions' => $adminSettings['instructions'] ?? '',
                 'userTrialInfo' => $userTrialInfo,

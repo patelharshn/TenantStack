@@ -1,3 +1,5 @@
+import { CountryFlag } from '@/components/ui/country-flag';
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { useTranslation } from 'react-i18next';
 import { router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { Save } from 'lucide-react';
+import { Settings as SettingsIcon } from 'lucide-react';
 import languagesData from '@/../lang/language.json';
 
 interface Language {
@@ -47,6 +49,7 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
   const { defaultLanguages, isSaas } = usePage().props as any;
   const [isLoading, setIsLoading] = useState(false);
   const canEdit = auth?.user?.permissions?.includes('edit-system-settings');
+  const isSuperAdmin = auth?.user?.roles?.includes('superadmin');
 
   const [settings, setSettings] = useState<SystemSettings>({
     defaultLanguage: userSettings?.defaultLanguage || 'en',
@@ -88,7 +91,9 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
     setIsLoading(true);
 
     router.post(route('settings.system.update'), {
-      settings: settings as any
+      settings: (isSuperAdmin
+        ? settings
+        : (({ enableRegistration, enableEmailVerification, termsConditionsUrl, ...rest }) => rest)(settings)) as any
     }, {
       preserveScroll: true,
       onSuccess: (page) => {
@@ -157,22 +162,14 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
   ];
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <h3 className="text-lg font-medium text-foreground">{t('System Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure system-wide settings for your application')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={SettingsIcon}
+      title={t('System Settings')}
+      description={t('Configure system-wide settings for your application')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
       <div>
         <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -190,7 +187,7 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
                 {languages.map((lang) => (
                   <SelectItem key={lang.code} value={lang.code}>
                     <div className="flex items-center gap-2">
-                      <span>{lang.flag}</span>
+                      <CountryFlag countryCode={lang.countryCode} />
                       <span>{lang.name}</span>
                     </div>
                   </SelectItem>
@@ -260,6 +257,8 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
           </div>
         </div>
 
+        {isSuperAdmin && (
+          <>
         <div className="space-y-3">
               <Label>{t('Terms & Conditions URL')}</Label>
               <Input
@@ -302,8 +301,10 @@ export default function SystemSettings({ userSettings, auth }: SystemSettingsPro
                 </div>
               </div>
             </div>
+          </>
+        )}
         </div>
       </div>
-    </div>
+    </SettingsSection>
   );
 }

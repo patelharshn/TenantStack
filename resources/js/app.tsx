@@ -107,11 +107,11 @@ createInertiaApp({
                 <Suspense fallback={<LoadingAnimation fullScreen />}>
                     <App {...props} />
                 </Suspense>
-                <Toaster position="bottom-right" richColors closeButton duration={3000} expand={false} visibleToasts={3} />
+                <Toaster position="top-center" richColors closeButton duration={3000} expand={false} visibleToasts={3} />
             </ThemeProvider>
         );
     },
     progress: {
-        color: "#f87941",
+        color: "hsl(var(--primary))",
     },
 });

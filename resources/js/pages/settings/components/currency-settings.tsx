@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -182,22 +183,14 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
     };
 
     return (
-        <div>
-            <div className="mb-6 flex items-center justify-between">
-              <div className="order-1 rtl:order-2">
-                  <h3 className="text-lg font-medium text-foreground">{t('Currency Settings')}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">
-                      {t('Configure how currency values are displayed throughout the application')}
-                  </p>
-              </div>
-              {canEdit && (
-                <Button className="order-2 rtl:order-1" onClick={saveCurrencySettings} disabled={isLoading} size="sm">
-                  <Save className="h-4 w-4 mr-2" />
-                  {isLoading ? t('Saving...') : t('Save Changes')}
-                </Button>
-              )}
-            </div>
-            <Separator className="mb-6" />
+        <SettingsSection
+      icon={DollarSign}
+      title={t('Currency Settings')}
+      description={t('Configure how currency values are displayed throughout the application')}
+      canEdit={canEdit}
+      onSave={saveCurrencySettings}
+      saving={isLoading}
+    >
             <div>
                 {/* Live Preview Section */}
                 <div className="mb-6 p-4 bg-muted/30 rounded-md border flex flex-col md:flex-row items-center justify-between">
@@ -213,7 +206,7 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                         <div className="flex items-center gap-2">
                             <Input
                                 type="number"
-                                className="text-right h-8 text-sm"
+                                className="text-end h-8 text-sm"
                                 value={previewAmount}
                                 onChange={(e) => setPreviewAmount(parseFloat(e.target.value) || 0)}
                                 placeholder="Test amount"
@@ -253,7 +246,7 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                                                     <span className="w-8 text-center">{currency.symbol}</span>
                                                     <span>{currency.code} - {currency.name}</span>
                                                     {currency.code === currencySettings.defaultCurrency && (
-                                                        <span className="ml-2 text-xs text-primary">(Selected)</span>
+                                                        <span className="ms-2 text-xs text-primary">(Selected)</span>
                                                     )}
                                                 </div>
                                             </SelectItem>
@@ -298,9 +291,9 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                                 onClick={() => handleCurrencySettingsChange('currencySymbolPosition', 'before')}
                                 disabled={!canEdit}
                             >
-                                <span className="mr-2">{currencies.find((c: CurrencyProps) => c.code === currencySettings.defaultCurrency)?.symbol || "$"}</span>100
+                                <span className="me-2">{currencies.find((c: CurrencyProps) => c.code === currencySettings.defaultCurrency)?.symbol || "$"}</span>100
                                 {currencySettings.currencySymbolPosition === 'before' && (
-                                    <Check className="h-4 w-4 ml-2" />
+                                    <Check className="h-4 w-4 ms-2" />
                                 )}
                             </Button>
                             <Button
@@ -310,9 +303,9 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                                 onClick={() => handleCurrencySettingsChange('currencySymbolPosition', 'after')}
                                 disabled={!canEdit}
                             >
-                                100<span className="ml-2">{currencies.find((c: CurrencyProps) => c.code === currencySettings.defaultCurrency)?.symbol || "$"}</span>
+                                100<span className="ms-2">{currencies.find((c: CurrencyProps) => c.code === currencySettings.defaultCurrency)?.symbol || "$"}</span>
                                 {currencySettings.currencySymbolPosition === 'after' && (
-                                    <Check className="h-4 w-4 ml-2" />
+                                    <Check className="h-4 w-4 ms-2" />
                                 )}
                             </Button>
                         </div>
@@ -330,7 +323,7 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                             >
                                 {t('Dot')} (123.45)
                                 {currencySettings.decimalSeparator === '.' && (
-                                    <Check className="h-4 w-4 ml-2" />
+                                    <Check className="h-4 w-4 ms-2" />
                                 )}
                             </Button>
                             <Button
@@ -342,7 +335,7 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                             >
                                 {t('Comma')} (123,45)
                                 {currencySettings.decimalSeparator === ',' && (
-                                    <Check className="h-4 w-4 ml-2" />
+                                    <Check className="h-4 w-4 ms-2" />
                                 )}
                             </Button>
                         </div>
@@ -399,6 +392,6 @@ export default function CurrencySettings({ userSettings = {}, auth }: CurrencySe
                     </div>
                 </div>
             </div>
-        </div>
+        </SettingsSection>
     );
 }

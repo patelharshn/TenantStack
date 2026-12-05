@@ -84,7 +84,7 @@ export function DataTable<T = any>({
       {searchable && (
         <div className="p-4 border-b">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
               placeholder={searchPlaceholder}
               value={searchTerm}
@@ -92,7 +92,7 @@ export function DataTable<T = any>({
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-10"
+              className="ps-10"
             />
           </div>
         </div>

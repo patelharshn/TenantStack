@@ -113,11 +113,11 @@ export function DateTimeRangePicker({
           <Button
             variant="outline"
             className={cn(
-              'w-full justify-start text-left font-normal h-10',
+              'w-full justify-start text-start font-normal h-10',
               !value && 'text-muted-foreground'
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="me-2 h-4 w-4" />
             {value && startDate && (mode === 'single' || endDate) ? formatValue(startDate, endDate) : (placeholder || (mode === 'single' ? t('Select date time') : t('Select date time range')))}
           </Button>
         </PopoverTrigger>
@@ -146,7 +146,7 @@ export function DateTimeRangePicker({
               </div>
             ) : (
               <div className="flex">
-                <div className="p-3 border-r border-border">
+                <div className="p-3 border-e border-border">
                   <div className="text-sm font-medium mb-2 text-center">{t('Start Date & Time')}</div>
                   <DatePicker
                     selected={startDate}

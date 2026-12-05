@@ -1,32 +1,18 @@
-import { PropsWithChildren, ReactNode, Fragment } from "react";
+import { PropsWithChildren, ReactNode } from "react";
 import {AppSidebar} from "@/components/app-sidebar";
 import {SidebarInset, SidebarProvider, SidebarTrigger} from "@/components/ui/sidebar";
 import {Separator} from "@/components/ui/separator";
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbLink,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Home } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
-import { usePage, Head, Link, router } from "@inertiajs/react";
+import { usePage, router } from "@inertiajs/react";
 import { PageProps } from "@/types";
 import { BrandProvider, useBrand } from "@/contexts/brand-context";
 import { useFavicon } from "@/hooks/use-favicon";
 import CookieConsent from "@/components/cookie-consent";
 import { useTranslation } from 'react-i18next';
 import { Button } from "@/components/ui/button";
-import { UserX, Sun, Moon, Monitor } from "lucide-react";
-import { router as inertiaRouter } from "@inertiajs/react";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { PageBreadcrumb } from "@/components/ui/page-breadcrumb";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { UserX } from "lucide-react";
 
 function AuthenticatedLayoutContent({
     header,
@@ -46,27 +32,10 @@ function AuthenticatedLayoutContent({
     const { settings } = useBrand();
     useFavicon();
 
-    const handleThemeChange = (mode: string) => {
-        inertiaRouter.post(route('user.theme-mode'), {
-            theme_mode: mode
-        }, { preserveScroll: true, preserveState: true });
-    };
 
-    const ThemeIcon = settings.themeMode === 'dark' ? Moon : settings.themeMode === 'system' ? Monitor : Sun;
 
     return (
         <>
-        <Head>
-            {companyAllSetting?.metaKeywords && (
-                <meta name="keywords" content={companyAllSetting.metaKeywords} />
-            )}
-            {companyAllSetting?.metaDescription && (
-                <meta name="description" content={companyAllSetting.metaDescription} />
-            )}
-            {companyAllSetting?.metaImage && (
-                <meta property="og:image" content={companyAllSetting.metaImage} />
-            )}
-        </Head>
         <div
             className={settings.layoutDirection === 'rtl' ? 'rtl' : 'ltr'}
             data-theme={settings.themeMode}
@@ -84,45 +53,23 @@ function AuthenticatedLayoutContent({
                     className={`bg-background flex h-12 shrink-0 items-center gap-2 px-4 py-1 border-b mb-2 justify-between`}
                     >
                     {/* Sidebar + Breadcrumb */}
-                    <div className={`flex items-center gap-2 ${ settings.layoutDirection === "rtl" ? "order-2 flex-row-reverse" : "order-1" }`} >
+                    <div className={`flex min-w-0 items-center gap-2`} >
                         {/* SidebarTrigger */}
-                        <SidebarTrigger className={`-ml-1 ${ settings.layoutDirection === "rtl" ? "order-3" : "order-1" }`} />
+                        <SidebarTrigger className="-ms-1" />
 
                         {/* Separator */}
-                        <Separator orientation="vertical" className="mr-2 h-4 order-2" />
+                        <Separator orientation="vertical" className="me-2 h-4" />
 
                         {/* Breadcrumb */}
-                        <Breadcrumb className={`${ settings.layoutDirection === "rtl" ? "order-1" : "order-3" }`} >
-                            <BreadcrumbList className={`flex ${ settings.layoutDirection === "rtl" ? "justify-end" : "justify-start" }`} >
-                            <BreadcrumbItem>
-                                <BreadcrumbLink asChild>
-                                    <Link href={route("dashboard")}><Home className="h-4 w-4" /></Link>
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                            {breadcrumbs?.map((crumb, index) => (
-                                <Fragment key={index}>
-                                <BreadcrumbSeparator className={settings.layoutDirection === 'rtl' ? 'rotate-180' : ''}>/</BreadcrumbSeparator>
-                                <BreadcrumbItem>
-                                    {crumb.url ? (
-                                    <BreadcrumbLink asChild>
-                                        <Link href={crumb.url}>{crumb.label}</Link>
-                                    </BreadcrumbLink>
-                                    ) : (
-                                    <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                                    )}
-                                </BreadcrumbItem>
-                                </Fragment>
-                            ))}
-                            </BreadcrumbList>
-                        </Breadcrumb>
+                        <PageBreadcrumb
+                            homeUrl={route("dashboard")}
+                            items={breadcrumbs ?? (typeof header === 'string' ? [{ label: header }] : [])}
+                            className=""
+                        />
                     </div>
 
                     {/* NavUser */}
-                    <div
-                        className={`flex items-center gap-2 ${
-                        settings.layoutDirection === "rtl" ? "order-1 flex-row-reverse" : "order-2"
-                        }`}
-                    >
+                    <div className="flex items-center gap-2">
                         {/* Leave Impersonation Button */}
                         {auth.impersonating && (
                             <Button
@@ -131,37 +78,20 @@ function AuthenticatedLayoutContent({
                                 onClick={() => router.post(route('users.leave-impersonation'))}
                                 className="text-orange-600 border-orange-600 hover:bg-orange-50"
                             >
-                                <UserX className="h-4 w-4 mr-2" />
-                                {t('Leave Login As User')}
+                                <UserX className="h-4 w-4 sm:me-2" />
+                                <span className="hidden sm:inline">{t('Leave Login As User')}</span>
                             </Button>
                         )}
                         {/* Theme Mode Toggle */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <ThemeIcon className="h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleThemeChange('light')} className={settings.themeMode === 'light' ? 'font-semibold' : ''}>
-                                    <Sun className="h-4 w-4 mr-2" />{t('Light')}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleThemeChange('dark')} className={settings.themeMode === 'dark' ? 'font-semibold' : ''}>
-                                    <Moon className="h-4 w-4 mr-2" />{t('Dark')}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleThemeChange('system')} className={settings.themeMode === 'system' ? 'font-semibold' : ''}>
-                                    <Monitor className="h-4 w-4 mr-2" />{t('System')}
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        <ThemeToggle />
                         <NavUser user={auth.user} inHeader={true} />
                     </div>
                 </header>
 
-                <main className="p-4 md:pt-0 h-full">
+                <main className="min-w-0 p-3 sm:p-4 md:pt-0 h-full">
                     {pageTitle && (
-                        <div className="flex items-center mb-4" dir={settings.layoutDirection}>
-                            <h1 className="text-xl font-semibold flex-1">{pageTitle}</h1>
+                        <div className="mb-4 flex flex-wrap items-center gap-2" dir={settings.layoutDirection}>
+                            <h1 className="min-w-0 flex-1 truncate text-lg font-semibold sm:text-xl">{pageTitle}</h1>
                             <div className="flex-shrink-0">{pageActions}</div>
                         </div>
                     )}

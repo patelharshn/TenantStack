@@ -175,7 +175,7 @@ export default function Index() {
                                     {(() => {
                                         const activeFilters = [filters.module_name].filter(Boolean).length;
                                         return activeFilters > 0 && (
-                                            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                                            <span className="absolute -top-2 -end-2 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
                                                 {activeFilters}
                                             </span>
                                         );

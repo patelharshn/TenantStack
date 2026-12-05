@@ -10,7 +10,7 @@ interface LoadingAnimationProps {
 }
 
 /**
- * 3D Folding Cube loading animation in the primary warm-orange & coral palette.
+ * 3D Folding Cube loading animation in the brand (theme) colour.
  */
 export function LoadingAnimation({
     label,
@@ -37,18 +37,18 @@ export function LoadingAnimation({
                 <div className="sk-cube3 sk-cube" />
             </div>
             {label && (
-                <p className="mt-4 text-sm font-semibold text-[#2f3035]">{label}</p>
+                <p className="mt-4 text-sm font-semibold text-foreground">{label}</p>
             )}
             {sublabel && (
-                <p className="mt-1 text-xs text-[#6f7075]">{sublabel}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{sublabel}</p>
             )}
         </div>
     );
 
     if (fullScreen) {
         return (
-            <div className="min-h-screen bg-[#e6e4e6]/50 flex items-center justify-center p-4">
-                <div className="bg-[#fdfcfc] border border-[#e6e4e6] rounded-2xl px-9 py-8 shadow-sm">
+            <div className="min-h-screen bg-muted/50 flex items-center justify-center p-4">
+                <div className="bg-card border border-border rounded-2xl px-9 py-8 shadow-sm">
                     {content}
                 </div>
             </div>
@@ -94,33 +94,33 @@ export function SetupLoadingOverlay({
     }, [tickerSteps.length]);
 
     return (
-        <div className="fixed inset-0 bg-[#2f3035]/65 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-            <div className="w-full max-w-md bg-[#fdfcfc] border border-[#e6e4e6] rounded-2xl shadow-xl overflow-hidden animate-setup-enter">
+        <div className="fixed inset-0 bg-foreground/60 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+            <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-xl overflow-hidden animate-setup-enter">
                 {/* Animated Progress Track */}
-                <div className="h-1.5 w-full bg-[#e6e4e6] overflow-hidden">
-                    <div className="h-full w-2/5 bg-[#f87941] animate-setup-progress rounded-r" />
+                <div className="h-1.5 w-full bg-muted overflow-hidden">
+                    <div className="h-full w-2/5 bg-primary animate-setup-progress rounded-e" />
                 </div>
 
                 <div className="p-8 text-center">
-                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f9b095]/20 border border-[#f9b095]/60">
+                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/20 border border-primary/60">
                         <LoadingAnimation size="md" />
                     </div>
 
-                    <h3 className="text-lg font-bold text-[#2f3035]">{title}</h3>
+                    <h3 className="text-lg font-bold text-foreground">{title}</h3>
                     {description && (
-                        <p className="mt-1.5 text-sm text-[#6f7075]">{description}</p>
+                        <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
                     )}
 
                     {/* Live Step Ticker */}
-                    <div className="mt-5 rounded-lg bg-[#e6e4e6]/45 border border-[#e6e4e6] px-4 py-2.5 flex items-center justify-center gap-2">
-                        <span className="h-2 w-2 rounded-full bg-[#f87941] animate-pulse shrink-0" />
-                        <span className="text-xs font-medium text-[#2f3035]">
+                    <div className="mt-5 rounded-lg bg-muted/60 border border-border px-4 py-2.5 flex items-center justify-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-primary animate-pulse shrink-0" />
+                        <span className="text-xs font-medium text-foreground">
                             {tickerSteps[activeStep]}
                         </span>
                     </div>
 
-                    <div className="mt-5 inline-flex items-center gap-1.5 text-xs text-[#6f7075]">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#f87941]" />
+                    <div className="mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                         <span>{t('Please do not close or refresh this window')}</span>
                     </div>
                 </div>

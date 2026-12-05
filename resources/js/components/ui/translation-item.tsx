@@ -9,13 +9,13 @@ interface TranslationItemProps {
 
 export function TranslationItem({ translationKey, value, onChange }: TranslationItemProps) {
     return (
-        <div className="grid grid-cols-5 gap-4 p-3 border-b hover:bg-muted/30 transition-colors">
-            <div className="col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 md:gap-4 p-3 border-b hover:bg-muted/30 transition-colors">
+            <div className="md:col-span-2">
                 <div className="text-sm font-medium text-foreground truncate" title={translationKey}>
                     {translationKey}
                 </div>
             </div>
-            <div className="col-span-3">
+            <div className="md:col-span-3">
                 {value.length > 100 ? (
                     <Textarea
                         value={value}

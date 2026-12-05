@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsSection } from '@/components/ui/settings-section';
 import { toast } from 'sonner';
 import { CreditCard, Save, Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -88,25 +88,14 @@ export default function StripeSettings({ userSettings, auth }: StripeSettingsPro
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <CreditCard className="h-5 w-5" />
-            {t('Stripe Settings')}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure Stripe payment gateway settings')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent>
+    <SettingsSection
+      icon={CreditCard}
+      title={t('Stripe Settings')}
+      description={t('Configure Stripe payment gateway settings')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
         <div className="space-y-6">
           {/* Enable/Disable Stripe */}
           <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -159,13 +148,13 @@ export default function StripeSettings({ userSettings, auth }: StripeSettingsPro
                         onChange={handleInputChange}
                         placeholder={t('Enter Stripe secret key')}
                         disabled={!canEdit}
-                        className="pr-10"
+                        className="pe-10"
                       />
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute end-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                         onClick={() => setShowSecret(!showSecret)}
                       >
                         {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -213,7 +202,6 @@ export default function StripeSettings({ userSettings, auth }: StripeSettingsPro
             </>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </SettingsSection>
   );
 }

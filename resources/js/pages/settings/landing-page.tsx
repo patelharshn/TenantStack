@@ -87,7 +87,7 @@ export default function LandingPageSettingsPage() {
                     <span className="px-1.5 py-0.5 text-[9px] text-[#2f3035]">
                       {preview.lp_header_login_text}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-[#f87941] text-[#fdfcfc] text-[9px] font-semibold">
+                    <span className="px-2 py-0.5 rounded bg-primary text-[#fdfcfc] text-[9px] font-semibold">
                       {preview.lp_header_cta_text}
                     </span>
                   </div>
@@ -96,7 +96,7 @@ export default function LandingPageSettingsPage() {
                 {/* Preview Hero */}
                 <div className="p-3.5 border-b border-[#e6e4e6] space-y-2">
                   {preview.lp_hero_badge && (
-                    <span className="inline-block rounded-full bg-[#f9b095]/25 border border-[#f9b095] px-2 py-0.5 text-[8px] font-semibold">
+                    <span className="inline-block rounded-full bg-primary/25 border border-primary/40 px-2 py-0.5 text-[8px] font-semibold">
                       {preview.lp_hero_badge}
                     </span>
                   )}
@@ -107,7 +107,7 @@ export default function LandingPageSettingsPage() {
                     {preview.lp_hero_subtitle}
                   </p>
                   <div className="flex gap-1.5 pt-1">
-                    <span className="px-2 py-1 rounded bg-[#f87941] text-[#fdfcfc] text-[9px] font-semibold">
+                    <span className="px-2 py-1 rounded bg-primary text-[#fdfcfc] text-[9px] font-semibold">
                       {preview.lp_hero_primary_btn}
                     </span>
                     <span className="px-2 py-1 rounded border border-[#e6e4e6] text-[9px] font-medium">
@@ -119,7 +119,7 @@ export default function LandingPageSettingsPage() {
                 {/* Preview Features */}
                 {preview.lp_features_enabled && (
                   <div className="p-3 border-b border-[#e6e4e6] bg-[#e6e4e6]/20 space-y-1.5">
-                    <span className="text-[8px] font-bold uppercase text-[#f87941]">
+                    <span className="text-[8px] font-bold uppercase text-primary">
                       {preview.lp_features_tag}
                     </span>
                     <div className="font-semibold text-[10px] truncate">
@@ -161,7 +161,7 @@ export default function LandingPageSettingsPage() {
                     <span className="text-[9px] font-semibold truncate">
                       {preview.lp_newsletter_title}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-[#f87941] text-[#fdfcfc] text-[8px] font-semibold shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-primary text-[#fdfcfc] text-[8px] font-semibold shrink-0">
                       {preview.lp_newsletter_btn}
                     </span>
                   </div>

@@ -7,6 +7,7 @@ import { getImagePath } from '@/utils/helpers';
 import ApplicationLogo from '@/components/application-logo';
 import { usePage } from '@inertiajs/react';
 import CookieConsent from '@/components/cookie-consent';
+import { useFlashMessages } from '@/hooks/useFlashMessages';
 
 interface AuthLayoutProps {
     name?: string;
@@ -22,6 +23,7 @@ export default function AuthSimpleLayout({
     const { settings, getPrimaryColor } = useBrand();
     const { adminAllSetting } = usePage().props as any;
     useFavicon();
+    useFlashMessages();
     
     const logoSrc = settings.themeMode === 'dark' ? (settings.logo_light || settings.logo_dark) : (settings.logo_dark || settings.logo_light);
     const primaryColor = getPrimaryColor();
@@ -67,7 +69,7 @@ export default function AuthSimpleLayout({
             </div>
             
             {/* Language Switcher */}
-            <div className="absolute top-6 right-6 z-10 md:block hidden">
+            <div className="absolute top-6 end-6 z-10 md:block hidden">
                 <LanguageSwitcher />
             </div>
 
@@ -94,11 +96,11 @@ export default function AuthSimpleLayout({
                     <div className="relative">
                         {/* Corner accents */}
                         <div 
-                            className="absolute -top-3 -left-3 w-6 h-6 border-l-2 border-t-2 rounded-tl-md" 
+                            className="absolute -top-3 -start-3 w-6 h-6 border-s-2 border-t-2 rounded-tl-md" 
                             style={{ borderColor: primaryColor }}
                         ></div>
                         <div 
-                            className="absolute -bottom-3 -right-3 w-6 h-6 border-r-2 border-b-2 rounded-br-md" 
+                            className="absolute -bottom-3 -end-3 w-6 h-6 border-e-2 border-b-2 rounded-br-md" 
                             style={{ borderColor: primaryColor }}
                         ></div>
 

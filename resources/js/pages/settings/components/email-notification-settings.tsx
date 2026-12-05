@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SettingsSection } from '@/components/ui/settings-section';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Mail, Save } from 'lucide-react';
@@ -39,7 +39,7 @@ export default function EmailNotificationSettings({
     const initial: Record<string, string> = {};
     Object.values(notifications || {}).forEach((moduleNotifications: any) => {
       moduleNotifications.forEach((notification: Notification) => {
-        initial[notification.action] = getCompanySetting(notification.action, pageProps) || 'off';
+        initial[notification.action] = getCompanySetting(notification.action, pageProps) || notification.status || 'off';
       });
     });
     return initial;
@@ -78,22 +78,13 @@ export default function EmailNotificationSettings({
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Mail className="h-5 w-5" />
-            {t('Email Notification Settings')}
-          </CardTitle>
-        </div>
-        {canEditNotifications && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <SettingsSection
+      icon={Mail}
+      title={t('Email Notification Settings')}
+      canEdit={canEditNotifications}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
         {(() => {
           const filteredModules = Object.keys(notifications || {}).filter(module =>
             module.toLowerCase() === 'general' || activatedPackages.includes(module)
@@ -114,8 +105,8 @@ export default function EmailNotificationSettings({
                       {(notifications[module] || []).filter((notification: Notification) =>
                           auth.user?.permissions?.includes(notification.permissions)
                       ).map((notification: Notification) => (
-                          <div key={notification.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                          <span className="font-medium text-gray-3900">
+                          <div key={notification.id} className="flex items-center justify-between p-4 bg-muted/40 border rounded-lg gap-3">
+                          <span className="font-medium text-foreground">
                               {notification.action}
                           </span>
                           <Switch
@@ -135,7 +126,6 @@ export default function EmailNotificationSettings({
             </p>
           );
         })()}
-      </CardContent>
-    </Card>
+      </SettingsSection>
   );
 }

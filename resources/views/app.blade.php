@@ -15,26 +15,28 @@
         @routes
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+        @include('partials.seo')
         @inertiaHead
     </head>
     <body class="font-sans antialiased">
         @inertia
         <style>
-            #app-loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff}
-            #app-loader>div{display:flex;flex-direction:column;align-items:center;gap:1rem}
-            #app-loader .spinner{position:relative;width:3rem;height:3rem}
-            #app-loader .spinner>div:first-child{width:3rem;height:3rem;border:4px solid #e5e7eb;border-radius:50%;animation:spin 1s linear infinite;border-top-color:#2563eb}
-            #app-loader .spinner>div:last-child{position:absolute;inset:0;width:3rem;height:3rem;border:4px solid transparent;border-radius:50%;animation:ping 1s cubic-bezier(0,0,.2,1) infinite;border-top-color:#60a5fa;opacity:.2}
-            @keyframes spin{to{transform:rotate(360deg)}}
-            @keyframes ping{75%,100%{transform:scale(2);opacity:0}}
+            #app-loader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;background:hsl(var(--muted) / .5)}
+            #app-loader .loader-card{display:flex;flex-direction:column;align-items:center;text-align:center;background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border));border-radius:1rem;padding:2rem 2.25rem;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
+            #app-loader .sk-folding-cube{width:2.25rem;height:2.25rem}
+            #app-loader h3{margin:1rem 0 0;font-size:.875rem;font-weight:600;color:hsl(var(--foreground))}
+            #app-loader p{margin:.25rem 0 0;font-size:.75rem;color:hsl(var(--muted-foreground))}
         </style>
         <div id="app-loader">
-            <div>
-                <div class="spinner"><div></div><div></div></div>
-                <div style="text-align:center">
-                    <h3 style="font-size:1.125rem;font-weight:600;color:#374151">{{ __('Loading...') }}</h3>
-                    <p style="font-size:0.875rem;color:#6b7280">{{ __('Please wait while we prepare your webapp...') }}</p>
+            <div class="loader-card">
+                <div class="sk-folding-cube" role="status" aria-label="{{ __('Loading...') }}">
+                    <div class="sk-cube1 sk-cube"></div>
+                    <div class="sk-cube2 sk-cube"></div>
+                    <div class="sk-cube4 sk-cube"></div>
+                    <div class="sk-cube3 sk-cube"></div>
                 </div>
+                <h3>{{ __('Loading...') }}</h3>
+                <p>{{ __('Please wait while we prepare your webapp...') }}</p>
             </div>
         </div>
         <script>

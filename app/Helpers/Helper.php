@@ -596,3 +596,44 @@ if (!function_exists('parseBrowserData')) {
         ];
     }
 }
+
+if (!function_exists('brandPrimaryHsl')) {
+    /**
+     * Super admin brand colour as an "H S% L%" string (used for the loading screen before React boots).
+     */
+    function brandPrimaryHsl(array $settings = []): string
+    {
+        $colors = [
+            'zinc' => '#2f3035', 'blue' => '#3b82f6', 'green' => '#10b77f',
+            'purple' => '#8b5cf6', 'orange' => '#f87941', 'red' => '#ef4444',
+        ];
+        $theme = $settings['themeColor'] ?? 'orange';
+        $hex = $theme === 'custom' ? ($settings['customColor'] ?? '#f87941') : ($colors[$theme] ?? '#f87941');
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $hex)) {
+            $hex = '#f87941';
+        }
+
+        $r = hexdec(substr($hex, 1, 2)) / 255;
+        $g = hexdec(substr($hex, 3, 2)) / 255;
+        $b = hexdec(substr($hex, 5, 2)) / 255;
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+        $h = 0;
+        $s = 0;
+        if ($max != $min) {
+            $d = $max - $min;
+            $s = $l > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
+            if ($max == $r) {
+                $h = ($g - $b) / $d + ($g < $b ? 6 : 0);
+            } elseif ($max == $g) {
+                $h = ($b - $r) / $d + 2;
+            } else {
+                $h = ($r - $g) / $d + 4;
+            }
+            $h /= 6;
+        }
+
+        return round($h * 360) . ' ' . round($s * 100) . '% ' . round($l * 100) . '%';
+    }
+}

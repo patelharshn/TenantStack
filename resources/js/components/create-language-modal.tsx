@@ -100,7 +100,7 @@ export function CreateLanguageModal({ open, onOpenChange, onSuccess }: CreateLan
                         <Button type="submit" disabled={isLoading}>
                             {isLoading ? (
                                 <>
-                                    <RefreshCw className="h-4 w-4 animate-spin mr-2" />
+                                    <RefreshCw className="h-4 w-4 animate-spin me-2" />
                                     {t('Creating...')}
                                 </>
                             ) : (

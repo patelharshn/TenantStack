@@ -1,3 +1,4 @@
+import { SettingsSection } from '@/components/ui/settings-section';
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -142,12 +143,12 @@ export default function StorageSettings({ userSettings, auth }: StorageSettingsP
       <div className="space-y-3">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
             <Input
               placeholder={t("Search file types...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="ps-10"
             />
           </div>
           <Button
@@ -167,7 +168,7 @@ export default function StorageSettings({ userSettings, auth }: StorageSettingsP
             {t("Unselect All")}
           </Button>
         </div>
-        <div className="grid grid-cols-4 gap-2 p-4 border rounded-md max-h-48 overflow-y-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-4 border rounded-md max-h-48 overflow-y-auto">
           {filteredExtensions.map((ext) => (
             <div key={ext} className="flex gap-2 items-center">
               <Checkbox
@@ -379,22 +380,14 @@ export default function StorageSettings({ userSettings, auth }: StorageSettingsP
   );
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div className="order-1 rtl:order-2">
-          <h3 className="text-lg font-medium text-foreground">{t('Storage Settings')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t('Configure file storage settings for your application')}
-          </p>
-        </div>
-        {canEdit && (
-          <Button className="order-2 rtl:order-1" onClick={saveSettings} disabled={isLoading} size="sm">
-            <Save className="h-4 w-4 mr-2" />
-            {isLoading ? t('Saving...') : t('Save Changes')}
-          </Button>
-        )}
-      </div>
-      <Separator className="mb-6" />
+    <SettingsSection
+      icon={HardDrive}
+      title={t('Storage Settings')}
+      description={t('Configure file storage settings for your application')}
+      canEdit={canEdit}
+      onSave={saveSettings}
+      saving={isLoading}
+    >
       <div>
         <Tabs 
           value={settings.storageType}
@@ -432,6 +425,6 @@ export default function StorageSettings({ userSettings, auth }: StorageSettingsP
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </SettingsSection>
   );
 }
