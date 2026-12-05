@@ -1186,24 +1186,24 @@ php artisan make:crudly Post --package=Blog --fields="title:textbox:required|max
 ### Package Mode (--package=PackageName)
 
 #### Backend
-- **Migration:** `packages/workdo/{Package}/src/Database/Migrations/{timestamp}_create_{table}_table.php`
-- **Model:** `packages/workdo/{Package}/src/Models/{Model}.php`
-- **Controller:** `packages/workdo/{Package}/src/Http/Controllers/{Model}Controller.php`
-- **Seeder:** `packages/workdo/{Package}/src/Database/Seeders/Demo{Model}Seeder.php`
+- **Migration:** `packages/tenantstack/{Package}/src/Database/Migrations/{timestamp}_create_{table}_table.php`
+- **Model:** `packages/tenantstack/{Package}/src/Models/{Model}.php`
+- **Controller:** `packages/tenantstack/{Package}/src/Http/Controllers/{Model}Controller.php`
+- **Seeder:** `packages/tenantstack/{Package}/src/Database/Seeders/Demo{Model}Seeder.php`
 
 #### Frontend
-- **Index:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/Index.tsx`
-- **Create:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/Create.tsx`
-- **Edit:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/Edit.tsx`
-- **Types:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/types.ts`
-- **View Modal:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/View.tsx` (if --view=modal)
-- **View Page:** `packages/workdo/{Package}/src/Resources/js/Pages/{Models}/Show.tsx` (if --view=page)
+- **Index:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/Index.tsx`
+- **Create:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/Create.tsx`
+- **Edit:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/Edit.tsx`
+- **Types:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/types.ts`
+- **View Modal:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/View.tsx` (if --view=modal)
+- **View Page:** `packages/tenantstack/{Package}/src/Resources/js/Pages/{Models}/Show.tsx` (if --view=page)
 
 #### Configuration
-- **Routes:** Added to `packages/workdo/{Package}/src/Routes/web.php`
-- **Permissions:** Added to `packages/workdo/{Package}/src/Database/Seeders/PermissionTableSeeder.php`
-- **Menu:** Added to `packages/workdo/{Package}/src/Resources/js/menus/company-menu.ts`
-- **Seeder:** Added to `packages/workdo/{Package}/src/Database/Seeders/{Package}DatabaseSeeder.php`
+- **Routes:** Added to `packages/tenantstack/{Package}/src/Routes/web.php`
+- **Permissions:** Added to `packages/tenantstack/{Package}/src/Database/Seeders/PermissionTableSeeder.php`
+- **Menu:** Added to `packages/tenantstack/{Package}/src/Resources/js/menus/company-menu.ts`
+- **Seeder:** Added to `packages/tenantstack/{Package}/src/Database/Seeders/{Package}DatabaseSeeder.php`
 
 ## Features
 

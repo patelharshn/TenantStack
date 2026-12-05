@@ -7,7 +7,7 @@ This guide explains how to extend core pages with buttons and form fields from p
 ### Step 1: Create Button File
 Create a button file in your package:
 ```
-packages/workdo/{PackageName}/src/Resources/js/buttons/buttons.tsx
+packages/tenantstack/{PackageName}/src/Resources/js/buttons/buttons.tsx
 ```
 
 ### Step 2: Export Button Functions with Permission Checks
@@ -82,7 +82,7 @@ pageActions={
 ### Step 1: Create Field File
 Create a field file in your package:
 ```
-packages/workdo/{PackageName}/src/Resources/js/fields/fields.tsx
+packages/tenantstack/{PackageName}/src/Resources/js/fields/fields.tsx
 ```
 
 ### Step 2: Export Field Functions
@@ -153,7 +153,7 @@ const formFields = useFormFields('warehouse', data, setData, errors, 'edit'); //
 
 ## Package Structure
 ```
-packages/workdo/{PackageName}/
+packages/tenantstack/{PackageName}/
 ├── src/
 │   ├── Listeners/
 │   │   ├── CreateWarehouseLis.php
@@ -173,7 +173,7 @@ packages/workdo/{PackageName}/
 
 ### Button Example (Test Package)
 ```tsx
-// packages/workdo/Test/src/Resources/js/buttons/buttons.tsx
+// packages/tenantstack/Test/src/Resources/js/buttons/buttons.tsx
 import { Button } from '@/components/ui/button';
 import { TestTube } from 'lucide-react';
 import { router } from '@inertiajs/react';
@@ -209,7 +209,7 @@ export const warehouseBtn = (data?: any) => {
 
 ### Field Example (Test Package)
 ```tsx
-// packages/workdo/Test/src/Resources/js/fields/fields.tsx
+// packages/tenantstack/Test/src/Resources/js/fields/fields.tsx
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/ui/input-error';
@@ -274,8 +274,8 @@ UpdateWarehouse::dispatch($warehouse, $request);
 
 ### Step 3: Create Package Listeners
 ```php
-// packages/workdo/Test/src/Listeners/CreateWarehouseLis.php
-namespace Workdo\Test\Listeners;
+// packages/tenantstack/Test/src/Listeners/CreateWarehouseLis.php
+namespace TenantStack\Test\Listeners;
 
 use App\Events\CreateWarehouse;
 
@@ -296,8 +296,8 @@ class CreateWarehouseLis
 ```
 
 ```php
-// packages/workdo/Test/src/Listeners/UpdateWarehouseLis.php
-namespace Workdo\Test\Listeners;
+// packages/tenantstack/Test/src/Listeners/UpdateWarehouseLis.php
+namespace TenantStack\Test\Listeners;
 
 use App\Events\UpdateWarehouse;
 
@@ -319,13 +319,13 @@ class UpdateWarehouseLis
 
 ### Step 4: Register Listeners in Package
 ```php
-// packages/workdo/Test/src/Providers/EventServiceProvider.php
-namespace Workdo\Test\Providers;
+// packages/tenantstack/Test/src/Providers/EventServiceProvider.php
+namespace TenantStack\Test\Providers;
 
 use App\Events\CreateWarehouse;
 use App\Events\UpdateWarehouse;
-use Workdo\Test\Listeners\CreateWarehouseLis;
-use Workdo\Test\Listeners\UpdateWarehouseLis;
+use TenantStack\Test\Listeners\CreateWarehouseLis;
+use TenantStack\Test\Listeners\UpdateWarehouseLis;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -343,8 +343,8 @@ class EventServiceProvider extends ServiceProvider
 
 ### Step 5: Register EventServiceProvider
 ```php
-// packages/workdo/Test/src/Providers/TestServiceProvider.php
-namespace Workdo\Test\Providers;
+// packages/tenantstack/Test/src/Providers/TestServiceProvider.php
+namespace TenantStack\Test\Providers;
 
 use Illuminate\Support\ServiceProvider;
 

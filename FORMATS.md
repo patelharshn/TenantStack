@@ -1,4 +1,4 @@
-Pemission command : sudo chmod -R 777 storage/ bootstrap/cache/ public/ packages/workdo/ resources/lang/ .env
+Pemission command : sudo chmod -R 777 storage/ bootstrap/cache/ public/ packages/tenantstack/ resources/lang/ .env
 
         ********  Permission add, then First build created , then create PR  ********																			
 	                   Create PR with testing	

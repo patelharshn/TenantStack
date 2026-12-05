@@ -144,7 +144,7 @@ Apply security checks to every relevant feature:
 
 ### SaaS / Multi-Tenant Security
 
-The existing WorkDo Dash foundation already includes a Super Admin
+The existing TenantStack foundation already includes a Super Admin
 and a company setup/base. Treat this as existing functionality: inspect
 and understand how it currently works before extending it. Do not rebuild,
 replace, or unnecessarily redesign the Super Admin or company foundation.

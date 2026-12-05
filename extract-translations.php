@@ -13,7 +13,7 @@ $baseDirectories = [
 ];
 
 $outputFile = __DIR__ . '/resources/lang/en.json';
-$packagesPath = __DIR__ . '/packages/workdo';
+$packagesPath = __DIR__ . '/packages/tenantstack';
 
 // Initialize arrays to store translations
 $translations = [];

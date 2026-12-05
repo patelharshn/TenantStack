@@ -1,6 +1,6 @@
 # Package Settings Integration Guide
 
-This guide explains how to add settings functionality to a package in the Workdo system.
+This guide explains how to add settings functionality to a package in the TenantStack system.
 
 ## Overview
 
@@ -11,7 +11,7 @@ The settings system automatically loads and displays settings from activated pac
 For a package named `YourPackage`, create the following structure:
 
 ```
-packages/workdo/YourPackage/src/
+packages/tenantstack/YourPackage/src/
 ├── Http/Controllers/
 │   └── YourPackageSettingsController.php
 └── Resources/js/settings/
@@ -223,7 +223,7 @@ export default function FeatureSettings({ userSettings, auth }: FeatureSettingsP
 ```php
 <?php
 
-namespace Workdo\YourPackage\Http\Controllers;
+namespace TenantStack\YourPackage\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

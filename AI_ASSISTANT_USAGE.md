@@ -113,7 +113,7 @@ POST /ai-assistant/generate
 
 ## Package Structure
 ```
-packages/workdo/AIAssistant/
+packages/tenantstack/AIAssistant/
 ├── src/
 │   ├── Http/Controllers/
 │   │   ├── AIGeneratorController.php
@@ -134,7 +134,7 @@ To add custom AI prompts via seeder:
 
 ```php
 // In your seeder file
-use Workdo\AIAssistant\Models\AIPrompt;
+use TenantStack\AIAssistant\Models\AIPrompt;
 
 AIPrompt::create([
     'field_type' => 'product_description',
