@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Cookie, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cookie, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { router } from '@inertiajs/react';
 
@@ -23,7 +22,8 @@ interface CookieConsentProps {
 export default function CookieConsent({ settings }: CookieConsentProps) {
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
-  const [acceptedCookies, setAcceptedCookies] = useState({
+  const [showDetails, setShowDetails] = useState(false);
+  const [acceptedCookies] = useState({
     necessary: true,
     analytics: false,
     marketing: false,
@@ -103,72 +103,112 @@ export default function CookieConsent({ settings }: CookieConsentProps) {
   }
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-[900px] max-w-[95vw]">
-      <div className="bg-background border border-border rounded-xl shadow-2xl backdrop-blur-sm">
-        <div className="flex items-start justify-between p-3">
-          <div className="flex items-center gap-3">
-            <div className="p-1.5 bg-primary/10 rounded-lg">
-              <Cookie className="h-4 w-4 text-primary" />
+    <div className="fixed bottom-4 left-4 rtl:left-auto rtl:right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] animate-setup-enter">
+      <div className="bg-card text-card-foreground border border-border rounded-xl shadow-lg overflow-hidden">
+        {/* Compact Header */}
+        <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Cookie className="h-4 w-4" />
             </div>
-            <h3 className="font-semibold text-base">
+            <h3 className="font-semibold text-sm truncate">
               {settings.cookieTitle || t('Cookie Consent')}
             </h3>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 w-6 p-0 hover:bg-muted"
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
             onClick={() => setIsVisible(false)}
+            aria-label={t('Close')}
           >
-            <X className="h-3 w-3" />
+            <X className="h-3.5 w-3.5" />
           </Button>
         </div>
 
-        <div className="px-3 pb-3">
-          <div className="flex items-start gap-4">
-            <div className="flex-1">
-              <p className="text-sm text-muted-foreground mb-2 leading-relaxed">
-                {settings.cookieDescription}
-              </p>
+        {/* Body */}
+        <div className="px-4 pb-4 space-y-3">
+          {settings.cookieDescription && (
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {settings.cookieDescription}
+            </p>
+          )}
 
-              {settings.strictlyNecessaryCookies && (
-                <div className="mb-2 cursor-not-allowed select-none rounded-lg bg-muted/30 p-2" aria-disabled="true">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1 opacity-60">
-                      <p className="text-sm font-medium">
-                        {settings.strictlyCookieTitle}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {settings.strictlyCookieDescription}
-                      </p>
-                    </div>
-                    {/* always on and cannot be changed; pointer-events-none (not disabled) keeps it looking enabled */}
-                    <Switch checked={true} aria-readonly="true" tabIndex={-1} className="ml-2 pointer-events-none" />
-                  </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+          {settings.strictlyNecessaryCookies && (
+            <div className="rounded-lg border border-border bg-muted/40 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDetails((prev) => !prev)}
+                  className="flex items-center gap-1.5 text-left text-xs font-medium text-foreground hover:text-primary transition-colors min-w-0"
+                >
+                  <span className="truncate">
+                    {settings.strictlyCookieTitle || t('Strictly Necessary Cookies')}
+                  </span>
+                  {showDetails ? (
+                    <ChevronUp className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  )}
+                </button>
+                {/* Always on and cannot be changed */}
+                <Switch
+                  checked={true}
+                  aria-readonly="true"
+                  tabIndex={-1}
+                  className="pointer-events-none scale-90 shrink-0"
+                />
+              </div>
+
+              {showDetails && (
+                <div className="mt-2 pt-2 border-t border-border/70 space-y-1 text-[11px] text-muted-foreground leading-relaxed">
+                  {settings.strictlyCookieDescription && (
+                    <p>{settings.strictlyCookieDescription}</p>
+                  )}
+                  <p>
                     {t('Note: Strictly necessary cookies are required for the website to work, so they are always active and cannot be turned off.')}
                   </p>
                 </div>
               )}
-
-              {settings.contactUsUrl && (
-                <p className="text-xs text-muted-foreground">
-                  {settings.contactUsDescription}{' '}
-                  <a href={settings.contactUsUrl} className="text-primary hover:underline font-medium">
-                    {t('Contact us')}
-                  </a>
-                </p>
-              )}
             </div>
+          )}
 
-            <div className="flex flex-col gap-2 min-w-[140px]">
-              <Button size="sm" onClick={handleAcceptAll} className="w-full bg-green-600 hover:bg-green-700">
-                {t('Accept All')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={handleAcceptSelected} className="w-full">
+          {settings.contactUsUrl && (
+            <p className="text-[11px] text-muted-foreground leading-snug">
+              {settings.contactUsDescription}{' '}
+              <a
+                href={settings.contactUsUrl}
+                className="text-primary hover:underline font-medium"
+              >
+                {t('Contact us')}
+              </a>
+            </p>
+          )}
+
+          {/* Compact Action Buttons */}
+          <div className="space-y-2 pt-0.5">
+            <Button
+              size="sm"
+              onClick={handleAcceptAll}
+              className="w-full h-8 text-xs font-semibold"
+            >
+              {t('Accept All')}
+            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleAcceptSelected}
+                className="h-8 text-xs"
+              >
                 {t('Accept Selected')}
               </Button>
-              <Button size="sm" variant="destructive" onClick={handleReject} className="w-full">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleReject}
+                className="h-8 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+              >
                 {t('Reject')}
               </Button>
             </div>
