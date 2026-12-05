@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { Suspense } from "react";
 import axios from "axios";
+import { LoadingAnimation } from "@/components/LoadingAnimation";
 
 
 // Silent CSRF token refresh
@@ -103,7 +104,7 @@ createInertiaApp({
                 enableSystem
                 disableTransitionOnChange
             >
-                <Suspense fallback={<div>Loading...</div>}>
+                <Suspense fallback={<LoadingAnimation fullScreen />}>
                     <App {...props} />
                 </Suspense>
                 <Toaster position="bottom-right" richColors closeButton duration={3000} expand={false} visibleToasts={3} />

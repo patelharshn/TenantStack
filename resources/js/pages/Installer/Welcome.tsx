@@ -1,44 +1,53 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import InstallerLayout from '@/layouts/installer-layout';
+import { ArrowRight, Database, FolderLock, Server, Settings2 } from 'lucide-react';
 
 export default function Welcome() {
     const { t } = useTranslation();
+
+    const steps = [
+        { icon: Server, label: t('Check server requirements') },
+        { icon: FolderLock, label: t('Verify file permissions') },
+        { icon: Settings2, label: t('Configure environment') },
+        { icon: Database, label: t('Setup database') },
+    ];
+
     return (
-        <>
-            <Head title={t('Installation - Welcome')} />
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                        <div className="text-center">
-                            <h2 className="text-3xl font-extrabold text-gray-900 mb-6">
-                                {t('Welcome to Installation')}
-                            </h2>
-                            <p className="text-gray-600 mb-8">
-                                {t('This installer will guide you through the setup process for your application.')}
-                            </p>
-                            <div className="space-y-4">
-                                <div className="text-left">
-                                    <h3 className="font-semibold text-gray-900 mb-2">{t('Installation Steps')}:</h3>
-                                    <ul className="text-sm text-gray-600 space-y-1">
-                                        <li>• {t('Check server requirements')}</li>
-                                        <li>• {t('Verify file permissions')}</li>
-                                        <li>• {t('Configure environment')}</li>
-                                        <li>• {t('Setup database')}</li>
-                                    </ul>
-                                </div>
+        <InstallerLayout
+            title={t('Installation - Welcome')}
+            step="welcome"
+            heading={t('Welcome to Installation')}
+            subheading={t('Follow the steps below to complete setup.')}
+            footer={
+                <>
+                    <span />
+                    <Link
+                        href={route('installer.requirements')}
+                        className="inline-flex items-center gap-2 py-2.5 px-5 rounded-lg text-sm font-semibold text-[#fdfcfc] bg-[#f87941] hover:bg-[#e0652f] transition-colors shadow-sm"
+                    >
+                        <span>{t('Start Installation')}</span>
+                        <ArrowRight className="h-4 w-4" />
+                    </Link>
+                </>
+            }
+        >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {steps.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                        <div
+                            key={idx}
+                            className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4"
+                        >
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f9b095]/20 text-[#f87941]">
+                                <Icon className="h-4 w-4" />
                             </div>
-                            <div className="mt-8">
-                                <Link
-                                    href={route('installer.requirements')}
-                                    className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#f87941] hover:bg-[#e0652f] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#f87941]"
-                                >
-                                    {t('Start Installation')}
-                                </Link>
-                            </div>
+                            <span className="text-sm font-medium text-[#2f3035]">{item.label}</span>
                         </div>
-                    </div>
-                </div>
+                    );
+                })}
             </div>
-        </>
+        </InstallerLayout>
     );
 }

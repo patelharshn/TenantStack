@@ -1,6 +1,9 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
+import InstallerLayout from '@/layouts/installer-layout';
+import { SetupLoadingOverlay } from '@/components/LoadingAnimation';
+import { ArrowLeft, CheckCircle2, Database as DatabaseIcon } from 'lucide-react';
 
 export default function Database() {
     const { t } = useTranslation();
@@ -11,63 +14,70 @@ export default function Database() {
         post(route('installer.database.store'));
     };
 
-    return (
-        <>
-            <Head title={t('Installation - Database Setup')} />
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('Database Setup')}</h2>
-                        
-                        <div className="mb-6">
-                            <p className="text-gray-600 mb-4">
-                                {t('This step will create the database tables and seed initial data.')}
-                            </p>
-                            <div className="bg-gray-50 border border-gray-300 rounded-md p-4">
-                                <h3 className="font-semibold text-gray-800 mb-2">{t('What will happen')}:</h3>
-                                <ul className="text-sm text-gray-700 space-y-1">
-                                    <li>• {t('Run database migrations')}</li>
-                                    <li>• {t('Seed initial data')}</li>
-                                    <li>• {t('Create default roles and permissions')}</li>
-                                    <li>• {t('Setup system settings')}</li>
-                                </ul>
-                            </div>
-                        </div>
+    const actions = [
+        t('Run database migrations'),
+        t('Seed initial data'),
+        t('Create default roles and permissions'),
+        t('Setup system settings'),
+    ];
 
-                        {(errors as any).database && (
-                            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
-                                <p className="text-red-700">{(errors as any).database}</p>
-                            </div>
-                        )}
-                        
-                        <form onSubmit={submit}>
-                            {processing && (
-                                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                                    <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#f87941] mx-auto mb-4"></div>
-                                        <p>{t('Setting up database...')}</p>
-                                    </div>
-                                </div>
-                            )}
-                            <div className="flex justify-between">
-                                <Link
-                                    href={route('installer.environment')}
-                                    className="py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-                                >
-                                    {t('Back')}
-                                </Link>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-50"
-                                >
-                                    {processing ? t('Setting up Database...') : t('Setup Database')}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+    return (
+        <InstallerLayout
+            title={t('Installation - Database Setup')}
+            step="database"
+            heading={t('Database Setup')}
+            subheading={t('Create database tables and seed initial data.')}
+            footer={
+                <>
+                    <Link
+                        href={route('installer.environment')}
+                        className="inline-flex items-center gap-2 py-2.5 px-4 border border-[#e6e4e6] rounded-lg text-sm font-medium text-[#2f3035] bg-[#fdfcfc] hover:bg-[#e6e4e6]/40 transition-colors"
+                    >
+                        <ArrowLeft className="h-4 w-4" />
+                        <span>{t('Back')}</span>
+                    </Link>
+                    <button
+                        type="submit"
+                        form="database-form"
+                        disabled={processing}
+                        className="inline-flex items-center gap-2 py-2.5 px-5 rounded-lg text-sm font-semibold text-[#fdfcfc] bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-50 transition-colors shadow-sm"
+                    >
+                        <DatabaseIcon className="h-4 w-4" />
+                        <span>{processing ? t('Setting up Database...') : t('Setup Database')}</span>
+                    </button>
+                </>
+            }
+        >
+            {processing && (
+                <SetupLoadingOverlay
+                    title={t('Setting up database...')}
+                    steps={[
+                        t('Running database migrations...'),
+                        t('Creating roles and permissions...'),
+                        t('Seeding initial settings...'),
+                    ]}
+                />
+            )}
+
+            <form id="database-form" onSubmit={submit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {actions.map((item, idx) => (
+                        <div
+                            key={idx}
+                            className="flex items-center gap-2.5 rounded-xl bg-[#fdfcfc] border border-[#e6e4e6] px-4 py-3 text-sm text-[#2f3035]"
+                        >
+                            <CheckCircle2 className="h-4 w-4 text-[#f87941] shrink-0" />
+                            <span>{item}</span>
+                        </div>
+                    ))}
                 </div>
-            </div>
-        </>
+
+                {(errors as any).database && (
+                    <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
+                        <p className="text-sm text-red-700">{(errors as any).database}</p>
+                    </div>
+                )}
+            </form>
+        </InstallerLayout>
     );
 }
