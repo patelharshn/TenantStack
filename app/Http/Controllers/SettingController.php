@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LandingPageSetting;
 use App\Models\Setting;
 use App\Mail\TestMail;
 use Illuminate\Http\Request;
@@ -599,5 +600,87 @@ class SettingController extends Controller
         {
             return back()->with('error', __('Permission denied'));
         }
+    }
+
+    public function landingPageSettings()
+    {
+        if (Auth::user()->type !== 'superadmin' || !Auth::user()->can('manage-settings')) {
+            return back()->with('error', __('Permission denied'));
+        }
+
+        return Inertia::render('settings/landing-page', [
+            'globalSettings' => array_merge(getAdminAllSetting(), LandingPageSetting::getAllSettings()),
+        ]);
+    }
+
+    public function updateLandingPageSettings(Request $request)
+    {
+        if (Auth::user()->type !== 'superadmin' || !Auth::user()->can('manage-settings')) {
+            return back()->with('error', __('Permission denied'));
+        }
+
+        $allowedKeys = [
+            'lp_header_show_nav',
+            'lp_header_login_text',
+            'lp_header_cta_text',
+            'lp_header_menus',
+            'lp_hero_badge',
+            'lp_hero_title',
+            'lp_hero_subtitle',
+            'lp_hero_primary_btn',
+            'lp_hero_secondary_btn',
+            'lp_hero_highlights',
+            'lp_hero_card_badge',
+            'lp_hero_card_items',
+            'lp_features_enabled',
+            'lp_features_tag',
+            'lp_features_title',
+            'lp_features_items',
+            'lp_pricing_enabled',
+            'lp_pricing_tag',
+            'lp_pricing_title',
+            'lp_steps_enabled',
+            'lp_steps_tag',
+            'lp_steps_title',
+            'lp_steps_items',
+            'lp_contact_enabled',
+            'lp_contact_tag',
+            'lp_contact_title',
+            'lp_contact_subtitle',
+            'lp_contact_email',
+            'lp_contact_response_time',
+            'lp_contact_sales_note',
+            'lp_newsletter_enabled',
+            'lp_newsletter_tag',
+            'lp_newsletter_title',
+            'lp_newsletter_subtitle',
+            'lp_newsletter_placeholder',
+            'lp_newsletter_btn',
+        ];
+
+        $request->validate([
+            'settings' => 'required|array',
+        ]);
+
+        $settings = $request->input('settings', []);
+        $payload = LandingPageSetting::getAllSettings();
+
+        foreach ($allowedKeys as $key) {
+            if (!array_key_exists($key, $settings)) {
+                continue;
+            }
+            $value = $settings[$key];
+            if (is_bool($value)) {
+                $payload[$key] = $value ? '1' : '0';
+            } elseif (is_array($value)) {
+                $payload[$key] = array_values($value);
+            } else {
+                $payload[$key] = (string) ($value ?? '');
+            }
+        }
+
+        LandingPageSetting::saveAllSettings($payload);
+
+        return redirect()->back()->with('success', __('Landing page settings updated successfully'));
     }
 }

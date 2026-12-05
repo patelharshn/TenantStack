@@ -2,14 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LandingPageSetting;
+use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class HomeController extends Controller
 {
+    public function landing()
+    {
+        $plans = [];
+
+        try {
+            if (Schema::hasTable('plans')) {
+                $plans = Plan::active()
+                    ->orderBy('package_price_monthly')
+                    ->get([
+                        'id',
+                        'name',
+                        'description',
+                        'number_of_users',
+                        'free_plan',
+                        'package_price_monthly',
+                        'package_price_yearly',
+                        'storage_limit',
+                        'trial',
+                        'trial_days',
+                    ]);
+            }
+        } catch (\Throwable $e) {
+            $plans = [];
+        }
+
+        return Inertia::render('welcome', [
+            'plans' => $plans,
+            'canRegister' => admin_setting('enableRegistration', 'on') === 'on',
+            'landingSettings' => LandingPageSetting::getAllSettings(),
+        ]);
+    }
+
     public function Dashboard(Request $request)
     {
         if (Auth::user()->type === 'superadmin') {

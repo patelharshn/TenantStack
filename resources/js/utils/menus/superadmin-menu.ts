@@ -1,4 +1,4 @@
-import { LayoutGrid, Users, Settings, Image, Mail, CreditCard } from 'lucide-react';
+import { LayoutGrid, Users, Settings, Image, Mail, CreditCard, LayoutTemplate, MessageSquare, Newspaper } from 'lucide-react';
 import { NavItem } from '@/types';
 
 export const getSuperAdminMenu = (t: (key: string) => string): NavItem[] => [
@@ -57,6 +57,27 @@ export const getSuperAdminMenu = (t: (key: string) => string): NavItem[] => [
         icon: Image,
         permission: 'manage-media',
         order: 2950,
+    },
+    {
+        title: t('Landing Page'),
+        href: route('landing-page.settings'),
+        icon: LayoutTemplate,
+        permission: 'manage-settings',
+        order: 3020,
+    },
+    {
+        title: t('Newsletters'),
+        href: route('newsletters.index'),
+        icon: Newspaper,
+        permission: 'manage-settings',
+        order: 3025,
+    },
+    {
+        title: t('Contacts'),
+        href: route('contacts.index'),
+        icon: MessageSquare,
+        permission: 'manage-settings',
+        order: 3030,
     },
     {
         title: t('Settings'),

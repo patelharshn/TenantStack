@@ -1,366 +1,1121 @@
-import { Link, Head } from "@inertiajs/react";
-import { PageProps } from "@/types";
+import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { BrandProvider } from '@/contexts/brand-context';
+import { useFavicon } from '@/hooks/use-favicon';
+import ApplicationLogo from '@/components/application-logo';
+import CookieConsent from '@/components/cookie-consent';
+import { getImagePath } from '@/utils/helpers';
+import {
+    ArrowRight,
+    Check,
+    ChevronDown,
+    Clock,
+    CreditCard,
+    FolderOpen,
+    Globe,
+    Layers,
+    Lock,
+    Mail,
+    Menu,
+    MessageSquare,
+    Send,
+    ShieldCheck,
+    Users,
+    X,
+} from 'lucide-react';
 
-export default function Welcome({
-    auth,
-    laravelVersion,
-    phpVersion,
-}: PageProps<{ laravelVersion: string; phpVersion: string }>) {
-    const handleImageError = () => {
-        document
-            .getElementById("screenshot-container")
-            ?.classList.add("!hidden");
-        document.getElementById("docs-card")?.classList.add("!row-span-1");
-        document
-            .getElementById("docs-card-content")
-            ?.classList.add("!flex-row");
-        document.getElementById("background")?.classList.add("!hidden");
+interface Plan {
+    id: number;
+    name: string;
+    description?: string | null;
+    number_of_users: number;
+    free_plan: boolean;
+    package_price_monthly: string | number;
+    package_price_yearly: string | number;
+    storage_limit: number;
+    trial: boolean;
+    trial_days?: number | null;
+}
+
+interface WelcomeProps {
+    plans?: Plan[];
+    canRegister?: boolean;
+    landingSettings?: Record<string, string>;
+}
+
+interface HeaderMenuConfig {
+    label: string;
+    href: string;
+}
+
+interface FeatureConfig {
+    icon: string;
+    title: string;
+    desc: string;
+}
+
+interface StepConfig {
+    num: string;
+    title: string;
+    desc: string;
+}
+
+const ICON_MAP: Record<string, typeof Layers> = {
+    layers: Layers,
+    lock: Lock,
+    'credit-card': CreditCard,
+    folder: FolderOpen,
+    mail: Mail,
+    globe: Globe,
+    shield: ShieldCheck,
+    users: Users,
+};
+
+function parseJsonArray<T>(raw: unknown, fallback: T[]): T[] {
+    if (Array.isArray(raw)) return raw as T[];
+    if (typeof raw === 'string' && raw.trim()) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed as T[];
+        } catch {
+            return fallback;
+        }
+    }
+    return fallback;
+}
+
+const isEnabled = (val: unknown, fallback = true) => {
+    if (val === undefined || val === null || val === '') return fallback;
+    return val === true || val === '1' || val === 1 || val === 'true';
+};
+
+const isExternalHref = (href: string) =>
+    /^(https?:\/\/|mailto:|tel:)/i.test(href.trim());
+
+function LandingContent({ plans = [], canRegister = true, landingSettings = {} }: WelcomeProps) {
+    const { t } = useTranslation();
+    const { auth, adminAllSetting = {} } = usePage().props as any;
+    const lp = { ...adminAllSetting, ...landingSettings };
+    const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+    const [logoError, setLogoError] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [contactForm, setContactForm] = useState({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+    });
+    const [contactSubmitting, setContactSubmitting] = useState(false);
+    const [newsletterEmail, setNewsletterEmail] = useState('');
+    const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+
+    useFavicon();
+
+    const isAuthenticated = Boolean(auth?.user?.id);
+    const appName = adminAllSetting?.titleText || 'Tenant Stack';
+    const footerText =
+        adminAllSetting?.footerText ||
+        `© ${new Date().getFullYear()} ${appName}. All rights reserved.`;
+    const currencySymbol = adminAllSetting?.currencySymbol || '$';
+
+    // Superadmin Brand Logo
+    const brandLogoUrl =
+        !logoError && adminAllSetting?.logo_dark
+            ? getImagePath(adminAllSetting.logo_dark)
+            : '';
+
+    // Dynamic Landing Page Settings
+    const showHeaderNav = isEnabled(lp?.lp_header_show_nav, true);
+    const headerLoginText = lp?.lp_header_login_text || t('Log in');
+    const headerCtaText = lp?.lp_header_cta_text || t('Get Started');
+    const headerMenus = parseJsonArray<HeaderMenuConfig>(lp?.lp_header_menus, [
+        { label: t('Features'), href: '#features' },
+        { label: t('Pricing'), href: '#pricing' },
+        { label: t('How It Works'), href: '#how-it-works' },
+        { label: t('Contact Us'), href: '#contact' },
+    ]).filter((m) => m && m.label?.trim());
+
+    // Measure available navbar width to automatically move overflowing menus into "More"
+    const navContainerRef = useRef<HTMLDivElement | null>(null);
+    const measureItemsRef = useRef<(HTMLSpanElement | null)[]>([]);
+    const moreBtnMeasureRef = useRef<HTMLSpanElement | null>(null);
+    const moreDropdownRef = useRef<HTMLDivElement | null>(null);
+    const [visibleCount, setVisibleCount] = useState<number>(headerMenus.length);
+
+    const recalculateNav = useCallback(() => {
+        const container = navContainerRef.current;
+        if (!container) return;
+
+        const availableWidth = container.clientWidth;
+        if (availableWidth <= 0) return;
+
+        const gap = 24; // gap-6 = 24px
+        const moreWidth = (moreBtnMeasureRef.current?.offsetWidth || 72) + gap;
+        const itemWidths = headerMenus.map(
+            (_, idx) => (measureItemsRef.current[idx]?.offsetWidth || 0) + gap
+        );
+
+        const totalAll = itemWidths.reduce((sum, w) => sum + w, 0) - gap;
+        if (totalAll <= availableWidth) {
+            setVisibleCount(headerMenus.length);
+            return;
+        }
+
+        let used = 0;
+        let fit = 0;
+        for (let i = 0; i < itemWidths.length; i++) {
+            const w = itemWidths[i];
+            if (used + w + moreWidth <= availableWidth) {
+                used += w;
+                fit++;
+            } else {
+                break;
+            }
+        }
+        setVisibleCount(Math.max(0, fit));
+    }, [headerMenus]);
+
+    useLayoutEffect(() => {
+        recalculateNav();
+    }, [recalculateNav]);
+
+    useEffect(() => {
+        const container = navContainerRef.current;
+        if (!container || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(() => recalculateNav());
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, [recalculateNav]);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (moreDropdownRef.current && !moreDropdownRef.current.contains(e.target as Node)) {
+                setMoreOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const visibleMenus = headerMenus.slice(0, visibleCount);
+    const overflowMenus = headerMenus.slice(visibleCount);
+
+    const heroBadge = lp?.lp_hero_badge || t('Multi-Tenant SaaS Platform');
+    const heroTitle =
+        lp?.lp_hero_title ||
+        t('Manage your tenants, teams, and subscriptions in one place.');
+    const heroSubtitle =
+        lp?.lp_hero_subtitle ||
+        t('Launch and scale your SaaS business with built-in tenant isolation, role-based permissions, flexible billing plans, and real-time analytics.');
+    const heroPrimaryBtn = lp?.lp_hero_primary_btn || t('Start Free Trial');
+    const heroSecondaryBtn = lp?.lp_hero_secondary_btn || t('View Pricing');
+    const heroHighlights = parseJsonArray<string>(lp?.lp_hero_highlights, [
+        t('Role-Based Security'),
+        t('Stripe, PayPal & Bank Transfer'),
+        t('Unlimited Staff Management'),
+    ]);
+    const heroCardBadge = lp?.lp_hero_card_badge || t('Live Ready');
+    const heroCardItems = parseJsonArray<string>(lp?.lp_hero_card_items, [
+        t('Super Admin & Company Dashboards'),
+        t('Automated Invoices & Coupon Engine'),
+        t('Custom Brand & Theme Controls'),
+    ]);
+
+    const showFeatures = isEnabled(lp?.lp_features_enabled, true);
+    const featuresTag = lp?.lp_features_tag || t('Features');
+    const featuresTitle =
+        lp?.lp_features_title ||
+        t('Everything you need to run a multi-tenant business');
+    const features = parseJsonArray<FeatureConfig>(lp?.lp_features_items, [
+        {
+            icon: 'layers',
+            title: t('Multi-Tenant Workspaces'),
+            desc: t('Isolated tenant accounts with dedicated dashboards, team members, and settings.'),
+        },
+        {
+            icon: 'lock',
+            title: t('Roles & Permissions'),
+            desc: t('Granular role-based access control, user impersonation, and login history tracking.'),
+        },
+        {
+            icon: 'credit-card',
+            title: t('SaaS Subscriptions & Billing'),
+            desc: t('Built-in plans, discount coupons, invoices, Stripe, PayPal, and bank transfer approvals.'),
+        },
+        {
+            icon: 'folder',
+            title: t('Media Library'),
+            desc: t('Centralized file and asset manager with directory organization and storage limits.'),
+        },
+        {
+            icon: 'mail',
+            title: t('Email Templates & Alerts'),
+            desc: t('Multi-language email templates and configurable notification triggers out of the box.'),
+        },
+        {
+            icon: 'globe',
+            title: t('Multi-Language & RTL'),
+            desc: t('Built-in translation manager and full Left-to-Right / Right-to-Left layout support.'),
+        },
+    ]);
+
+    const showPricing = isEnabled(lp?.lp_pricing_enabled, true);
+    const pricingTag = lp?.lp_pricing_tag || t('Pricing Plans');
+    const pricingTitle = lp?.lp_pricing_title || t('Simple, transparent pricing');
+
+    const showSteps = isEnabled(lp?.lp_steps_enabled, true);
+    const stepsTag = lp?.lp_steps_tag || t('How It Works');
+    const stepsTitle = lp?.lp_steps_title || t('Up and running in minutes');
+    const steps = parseJsonArray<StepConfig>(lp?.lp_steps_items, [
+        {
+            num: '01',
+            title: t('Create Your Account'),
+            desc: t('Register your company workspace in seconds and start with a free or trial plan.'),
+        },
+        {
+            num: '02',
+            title: t('Invite Your Team'),
+            desc: t('Assign roles, permissions, and manage staff access from one clean dashboard.'),
+        },
+        {
+            num: '03',
+            title: t('Scale With Confidence'),
+            desc: t('Upgrade plans anytime, track orders, and customize your brand appearance.'),
+        },
+    ]);
+
+    const showContact = isEnabled(lp?.lp_contact_enabled, true);
+    const contactTag = lp?.lp_contact_tag || t('Contact Us');
+    const contactTitle = lp?.lp_contact_title || t('Have questions? Get in touch.');
+    const contactSubtitle =
+        lp?.lp_contact_subtitle ||
+        t('Reach out to our team for custom plans, onboarding assistance, or technical questions.');
+    const contactEmail = lp?.lp_contact_email || 'support@example.com';
+    const contactResponseTime =
+        lp?.lp_contact_response_time || t('Within 24 business hours');
+    const contactSalesNote =
+        lp?.lp_contact_sales_note || t('Dedicated workspace setup help');
+
+    const showNewsletter = isEnabled(lp?.lp_newsletter_enabled, true);
+    const newsletterTag = lp?.lp_newsletter_tag || t('Newsletter');
+    const newsletterTitle =
+        lp?.lp_newsletter_title || t('Stay updated with product releases');
+    const newsletterSubtitle =
+        lp?.lp_newsletter_subtitle ||
+        t('Get occasional updates on new features, tips, and platform improvements.');
+    const newsletterPlaceholder =
+        lp?.lp_newsletter_placeholder || t('Enter your email');
+    const newsletterBtn = lp?.lp_newsletter_btn || t('Subscribe');
+
+    const handleContactSubmit = async (e: FormEvent) => {
+        e.preventDefault();
+        if (contactSubmitting) return;
+        setContactSubmitting(true);
+        try {
+            const response = await axios.post(route('contact.store'), contactForm);
+            toast.success(
+                response.data?.message ||
+                    t('Thank you for reaching out! Our team will get back to you shortly.')
+            );
+            setContactForm({ name: '', email: '', subject: '', message: '' });
+        } catch (err: any) {
+            const msg =
+                err.response?.data?.message ||
+                t('Failed to send message. Please check your details and try again.');
+            toast.error(msg);
+        } finally {
+            setContactSubmitting(false);
+        }
+    };
+
+    const handleNewsletterSubmit = async (e: FormEvent) => {
+        e.preventDefault();
+        if (!newsletterEmail.trim() || newsletterSubmitting) return;
+        setNewsletterSubmitting(true);
+        try {
+            const response = await axios.post(route('newsletter.store'), {
+                email: newsletterEmail.trim(),
+            });
+            toast.success(
+                response.data?.message || t('Subscribed! You will receive our latest updates.')
+            );
+            setNewsletterEmail('');
+        } catch (err: any) {
+            const msg =
+                err.response?.data?.errors?.email?.[0] ||
+                err.response?.data?.message ||
+                t('Failed to subscribe. Please try again.');
+            toast.error(msg);
+        } finally {
+            setNewsletterSubmitting(false);
+        }
     };
 
     return (
         <>
-            <Head title="Welcome" />
-            <div className="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
-                <img
-                    id="background"
-                    className="absolute -left-20 top-0 max-w-[877px]"
-                    src="https://laravel.com/assets/img/welcome/background.svg"
-                />
-                <div className="relative min-h-screen flex flex-col items-center justify-center selection:bg-[#FF2D20] selection:text-white">
-                    <div className="relative w-full max-w-2xl px-6 lg:max-w-7xl">
-                        <header className="grid grid-cols-2 items-center gap-2 py-10 lg:grid-cols-3">
-                            <div className="flex lg:justify-center lg:col-start-2">
-                                <svg
-                                    className="h-12 w-auto text-white lg:h-16 lg:text-[#FF2D20]"
-                                    viewBox="0 0 62 65"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
+            <Head title={appName}>
+                {adminAllSetting?.metaKeywords && (
+                    <meta name="keywords" content={adminAllSetting.metaKeywords} />
+                )}
+                {adminAllSetting?.metaDescription && (
+                    <meta name="description" content={adminAllSetting.metaDescription} />
+                )}
+            </Head>
+
+            <div className="min-h-screen bg-[#fdfcfc] text-[#2f3035] flex flex-col">
+                {/* 1. Header / Navigation */}
+                <header className="sticky top-0 z-40 bg-[#fdfcfc]/95 backdrop-blur-sm border-b border-[#e6e4e6]">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+                        {/* Brand Logo from Superadmin Brand Settings */}
+                        <Link href={route('home')} className="flex items-center gap-2.5 shrink-0">
+                            {brandLogoUrl ? (
+                                <img
+                                    src={brandLogoUrl}
+                                    alt={appName}
+                                    className="h-8 max-w-[160px] w-auto object-contain"
+                                    onError={() => setLogoError(true)}
+                                />
+                            ) : (
+                                <>
+                                    <ApplicationLogo className="h-8 w-auto text-[#f87941] fill-current" />
+                                    <span className="font-bold text-base tracking-tight text-[#2f3035]">
+                                        {appName}
+                                    </span>
+                                </>
+                            )}
+                        </Link>
+
+                        {/* Dynamic Desktop Navigation with Automatic "More" Overflow */}
+                        {showHeaderNav && headerMenus.length > 0 && (
+                            <div
+                                ref={navContainerRef}
+                                className="hidden md:flex flex-1 items-center justify-center min-w-0 relative"
+                            >
+                                {/* Off-screen measurement row */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none invisible absolute flex items-center gap-6 whitespace-nowrap text-sm font-medium"
                                 >
-                                    <path
-                                        d="M61.8548 14.6253C61.8778 14.7102 61.8895 14.7978 61.8897 14.8858V28.5615C61.8898 28.737 61.8434 28.9095 61.7554 29.0614C61.6675 29.2132 61.5409 29.3392 61.3887 29.4265L49.9104 36.0351V49.1337C49.9104 49.4902 49.7209 49.8192 49.4118 49.9987L25.4519 63.7916C25.3971 63.8227 25.3372 63.8427 25.2774 63.8639C25.255 63.8714 25.2338 63.8851 25.2101 63.8913C25.0426 63.9354 24.8666 63.9354 24.6991 63.8913C24.6716 63.8838 24.6467 63.8689 24.6205 63.8589C24.5657 63.8389 24.5084 63.8215 24.456 63.7916L0.501061 49.9987C0.348882 49.9113 0.222437 49.7853 0.134469 49.6334C0.0465019 49.4816 0.000120578 49.3092 0 49.1337L0 8.10652C0 8.01678 0.0124642 7.92953 0.0348998 7.84477C0.0423783 7.8161 0.0598282 7.78993 0.0697995 7.76126C0.0884958 7.70891 0.105946 7.65531 0.133367 7.6067C0.152063 7.5743 0.179485 7.54812 0.20192 7.51821C0.230588 7.47832 0.256763 7.43719 0.290416 7.40229C0.319084 7.37362 0.356476 7.35243 0.388883 7.32751C0.425029 7.29759 0.457436 7.26518 0.498568 7.2415L12.4779 0.345059C12.6296 0.257786 12.8015 0.211853 12.9765 0.211853C13.1515 0.211853 13.3234 0.257786 13.475 0.345059L25.4531 7.2415H25.4556C25.4955 7.26643 25.5292 7.29759 25.5653 7.32626C25.5977 7.35119 25.6339 7.37362 25.6625 7.40104C25.6974 7.43719 25.7224 7.47832 25.7523 7.51821C25.7735 7.54812 25.8021 7.5743 25.8196 7.6067C25.8483 7.65656 25.8645 7.70891 25.8844 7.76126C25.8944 7.78993 25.9118 7.8161 25.9193 7.84602C25.9423 7.93096 25.954 8.01853 25.9542 8.10652V33.7317L35.9355 27.9844V14.8846C35.9355 14.7973 35.948 14.7088 35.9704 14.6253C35.9792 14.5954 35.9954 14.5692 36.0053 14.5405C36.0253 14.4882 36.0427 14.4346 36.0702 14.386C36.0888 14.3536 36.1163 14.3274 36.1375 14.2975C36.1674 14.2576 36.1923 14.2165 36.2272 14.1816C36.2559 14.1529 36.292 14.1317 36.3244 14.1068C36.3618 14.0769 36.3942 14.0445 36.4341 14.0208L48.4147 7.12434C48.5663 7.03694 48.7383 6.99094 48.9133 6.99094C49.0883 6.99094 49.2602 7.03694 49.4118 7.12434L61.3899 14.0208C61.4323 14.0457 61.4647 14.0769 61.5021 14.1055C61.5333 14.1305 61.5694 14.1529 61.5981 14.1803C61.633 14.2165 61.6579 14.2576 61.6878 14.2975C61.7103 14.3274 61.7377 14.3536 61.7551 14.386C61.7838 14.4346 61.8 14.4882 61.8199 14.5405C61.8312 14.5692 61.8474 14.5954 61.8548 14.6253ZM59.893 27.9844V16.6121L55.7013 19.0252L49.9104 22.3593V33.7317L59.8942 27.9844H59.893ZM47.9149 48.5566V37.1768L42.2187 40.4299L25.953 49.7133V61.2003L47.9149 48.5566ZM1.99677 9.83281V48.5566L23.9562 61.199V49.7145L12.4841 43.2219L12.4804 43.2194L12.4754 43.2169C12.4368 43.1945 12.4044 43.1621 12.3682 43.1347C12.3371 43.1097 12.3009 43.0898 12.2735 43.0624L12.271 43.0586C12.2386 43.0275 12.2162 42.9888 12.1887 42.9539C12.1638 42.9203 12.1339 42.8916 12.114 42.8567L12.1127 42.853C12.0903 42.8156 12.0766 42.7707 12.0604 42.7283C12.0442 42.6909 12.023 42.656 12.013 42.6161C12.0005 42.5688 11.998 42.5177 11.9931 42.4691C11.9881 42.4317 11.9781 42.3943 11.9781 42.3569V15.5801L6.18848 12.2446L1.99677 9.83281ZM12.9777 2.36177L2.99764 8.10652L12.9752 13.8513L22.9541 8.10527L12.9752 2.36177H12.9777ZM18.1678 38.2138L23.9574 34.8809V9.83281L19.7657 12.2459L13.9749 15.5801V40.6281L18.1678 38.2138ZM48.9133 9.14105L38.9344 14.8858L48.9133 20.6305L58.8909 14.8846L48.9133 9.14105ZM47.9149 22.3593L42.124 19.0252L37.9323 16.6121V27.9844L43.7219 31.3174L47.9149 33.7317V22.3593ZM24.9533 47.987L39.59 39.631L46.9065 35.4555L36.9352 29.7145L25.4544 36.3242L14.9907 42.3482L24.9533 47.987Z"
-                                        fill="currentColor"
-                                    />
-                                </svg>
+                                    {headerMenus.map((menu, idx) => (
+                                        <span
+                                            key={idx}
+                                            ref={(el) => {
+                                                measureItemsRef.current[idx] = el;
+                                            }}
+                                        >
+                                            {menu.label}
+                                        </span>
+                                    ))}
+                                    <span ref={moreBtnMeasureRef} className="inline-flex items-center gap-1">
+                                        {t('More')}
+                                        <ChevronDown className="h-3.5 w-3.5" />
+                                    </span>
+                                </div>
+
+                                <nav className="flex items-center gap-6 text-sm font-medium text-[#6f7075] whitespace-nowrap">
+                                    {visibleMenus.map((menu, idx) => {
+                                        const external = isExternalHref(menu.href);
+                                        return (
+                                            <a
+                                                key={idx}
+                                                href={menu.href || '#'}
+                                                target={external ? '_blank' : undefined}
+                                                rel={external ? 'noopener noreferrer' : undefined}
+                                                className="hover:text-[#2f3035] transition-colors"
+                                            >
+                                                {menu.label}
+                                            </a>
+                                        );
+                                    })}
+
+                                    {overflowMenus.length > 0 && (
+                                        <div className="relative" ref={moreDropdownRef}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setMoreOpen((prev) => !prev)}
+                                                className="inline-flex items-center gap-1 text-[#2f3035] font-semibold hover:text-[#f87941] transition-colors"
+                                            >
+                                                <span>{t('More')}</span>
+                                                <ChevronDown
+                                                    className={`h-3.5 w-3.5 transition-transform ${
+                                                        moreOpen ? 'rotate-180' : ''
+                                                    }`}
+                                                />
+                                            </button>
+
+                                            {moreOpen && (
+                                                <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] shadow-lg py-1.5 z-50">
+                                                    {overflowMenus.map((menu, idx) => {
+                                                        const external = isExternalHref(menu.href);
+                                                        return (
+                                                            <a
+                                                                key={idx}
+                                                                href={menu.href || '#'}
+                                                                target={external ? '_blank' : undefined}
+                                                                rel={external ? 'noopener noreferrer' : undefined}
+                                                                onClick={() => setMoreOpen(false)}
+                                                                className="block px-4 py-2 text-sm text-[#2f3035] hover:bg-[#e6e4e6]/45 hover:text-[#f87941] transition-colors truncate"
+                                                            >
+                                                                {menu.label}
+                                                            </a>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </nav>
                             </div>
-                            <nav className="-mx-3 flex flex-1 justify-end">
-                                {auth.user ? (
+                        )}
+
+                        {/* Right Actions (Desktop) + Mobile 3-line Toggle */}
+                        <div className="flex items-center gap-2.5 shrink-0">
+                            <div className="hidden md:flex items-center gap-2.5">
+                                {isAuthenticated ? (
                                     <Link
-                                        href={route("dashboard")}
-                                        className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+                                        href={route('dashboard')}
+                                        className="inline-flex items-center gap-2 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors"
                                     >
-                                        Dashboard
+                                        <span>{t('Dashboard')}</span>
+                                        <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 ) : (
                                     <>
                                         <Link
-                                            href={route("login")}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
+                                            href={route('login')}
+                                            className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#2f3035] hover:bg-[#e6e4e6]/50 transition-colors"
                                         >
-                                            Log in
+                                            {headerLoginText}
                                         </Link>
-                                        <Link
-                                            href={route("register")}
-                                            className="rounded-md px-3 py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white"
-                                        >
-                                            Register
-                                        </Link>
+                                        {canRegister && (
+                                            <Link
+                                                href={route('register')}
+                                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                            >
+                                                <span>{headerCtaText}</span>
+                                                <ArrowRight className="h-4 w-4" />
+                                            </Link>
+                                        )}
                                     </>
                                 )}
-                            </nav>
-                        </header>
+                            </div>
 
-                        <main className="mt-6">
-                            <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                                <a
-                                    href="https://laravel.com/docs"
-                                    id="docs-card"
-                                    className="flex flex-col items-start gap-6 overflow-hidden rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] md:row-span-3 lg:p-10 lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                                >
-                                    <div
-                                        id="screenshot-container"
-                                        className="relative flex w-full flex-1 items-stretch"
+                            <button
+                                type="button"
+                                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                                className="md:hidden p-2 rounded-lg border border-[#e6e4e6] text-[#2f3035] hover:bg-[#e6e4e6]/40 transition-colors"
+                                aria-label={t('Toggle Menu')}
+                            >
+                                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Mobile 3-Line Menu Drawer (Nav Links + Auth Buttons) */}
+                    {mobileMenuOpen && (
+                        <div className="md:hidden border-t border-[#e6e4e6] bg-[#fdfcfc] px-4 py-4 space-y-3">
+                            {showHeaderNav && headerMenus.length > 0 && (
+                                <div className="space-y-1">
+                                    {headerMenus.map((menu, idx) => {
+                                        const external = isExternalHref(menu.href);
+                                        return (
+                                            <a
+                                                key={idx}
+                                                href={menu.href || '#'}
+                                                target={external ? '_blank' : undefined}
+                                                rel={external ? 'noopener noreferrer' : undefined}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="block rounded-lg px-3 py-2 text-sm font-medium text-[#2f3035] hover:bg-[#e6e4e6]/40"
+                                            >
+                                                {menu.label}
+                                            </a>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            <div className="pt-2 border-t border-[#e6e4e6] flex flex-col gap-2">
+                                {isAuthenticated ? (
+                                    <Link
+                                        href={route('dashboard')}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors"
                                     >
-                                        <img
-                                            src="https://laravel.com/assets/img/welcome/docs-light.svg"
-                                            alt="Laravel documentation screenshot"
-                                            className="aspect-video h-full w-full flex-1 rounded-[10px] object-top object-cover drop-shadow-[0px_4px_34px_rgba(0,0,0,0.06)] dark:hidden"
-                                            onError={handleImageError}
-                                        />
-                                        <img
-                                            src="https://laravel.com/assets/img/welcome/docs-dark.svg"
-                                            alt="Laravel documentation screenshot"
-                                            className="hidden aspect-video h-full w-full flex-1 rounded-[10px] object-top object-cover drop-shadow-[0px_4px_34px_rgba(0,0,0,0.25)] dark:block"
-                                        />
-                                        <div className="absolute -bottom-16 -left-16 h-40 w-[calc(100%+8rem)] bg-gradient-to-b from-transparent via-white to-white dark:via-zinc-900 dark:to-zinc-900"></div>
-                                    </div>
-
-                                    <div className="relative flex items-center gap-6 lg:items-end">
-                                        <div
-                                            id="docs-card-content"
-                                            className="flex items-start gap-6 lg:flex-col"
+                                        <span>{t('Dashboard')}</span>
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                ) : (
+                                    <>
+                                        <Link
+                                            href={route('login')}
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="w-full text-center rounded-lg border border-[#e6e4e6] px-4 py-2.5 text-sm font-semibold text-[#2f3035] hover:bg-[#e6e4e6]/40 transition-colors"
                                         >
-                                            <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                                <svg
-                                                    className="size-5 sm:size-6"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        fill="#FF2D20"
-                                                        d="M23 4a1 1 0 0 0-1.447-.894L12.224 7.77a.5.5 0 0 1-.448 0L2.447 3.106A1 1 0 0 0 1 4v13.382a1.99 1.99 0 0 0 1.105 1.79l9.448 4.728c.14.065.293.1.447.1.154-.005.306-.04.447-.105l9.453-4.724a1.99 1.99 0 0 0 1.1-1.789V4ZM3 6.023a.25.25 0 0 1 .362-.223l7.5 3.75a.251.251 0 0 1 .138.223v11.2a.25.25 0 0 1-.362.224l-7.5-3.75a.25.25 0 0 1-.138-.22V6.023Zm18 11.2a.25.25 0 0 1-.138.224l-7.5 3.75a.249.249 0 0 1-.329-.099.249.249 0 0 1-.033-.12V9.772a.251.251 0 0 1 .138-.224l7.5-3.75a.25.25 0 0 1 .362.224v11.2Z"
-                                                    />
-                                                    <path
-                                                        fill="#FF2D20"
-                                                        d="m3.55 1.893 8 4.048a1.008 1.008 0 0 0 .9 0l8-4.048a1 1 0 0 0-.9-1.785l-7.322 3.706a.506.506 0 0 1-.452 0L4.454.108a1 1 0 0 0-.9 1.785H3.55Z"
-                                                    />
-                                                </svg>
-                                            </div>
+                                            {headerLoginText}
+                                        </Link>
+                                        {canRegister && (
+                                            <Link
+                                                href={route('register')}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#f87941] hover:bg-[#e0652f] px-4 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                            >
+                                                <span>{headerCtaText}</span>
+                                                <ArrowRight className="h-4 w-4" />
+                                            </Link>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </header>
 
-                                            <div className="pt-3 sm:pt-5 lg:pt-0">
-                                                <h2 className="text-xl font-semibold text-black dark:text-white">
-                                                    Documentation
-                                                </h2>
+                {/* 2. Hero Section */}
+                <section className="py-16 sm:py-24 px-4 sm:px-6 border-b border-[#e6e4e6]">
+                    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <div className="lg:col-span-7 space-y-6">
+                            {heroBadge && (
+                                <div className="inline-flex items-center gap-2 rounded-full bg-[#f9b095]/20 border border-[#f9b095] px-3.5 py-1 text-xs font-semibold text-[#2f3035]">
+                                    <span className="h-2 w-2 rounded-full bg-[#f87941]" />
+                                    <span>{heroBadge}</span>
+                                </div>
+                            )}
 
-                                                <p className="mt-4 text-sm/relaxed">
-                                                    Laravel has wonderful
-                                                    documentation covering every
-                                                    aspect of the framework.
-                                                    Whether you are a newcomer
-                                                    or have prior experience
-                                                    with Laravel, we recommend
-                                                    reading our documentation
-                                                    from beginning to end.
-                                                </p>
-                                            </div>
+                            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#2f3035] leading-[1.15]">
+                                {heroTitle}
+                            </h1>
+
+                            <p className="text-base sm:text-lg text-[#6f7075] max-w-2xl leading-relaxed">
+                                {heroSubtitle}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-3 pt-1">
+                                {isAuthenticated ? (
+                                    <Link
+                                        href={route('dashboard')}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                    >
+                                        <span>{t('Go to Dashboard')}</span>
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                ) : (
+                                    <>
+                                        {canRegister && (
+                                            <Link
+                                                href={route('register')}
+                                                className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] px-6 py-3 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                            >
+                                                <span>{heroPrimaryBtn}</span>
+                                                <ArrowRight className="h-4 w-4" />
+                                            </Link>
+                                        )}
+                                        {showPricing && (
+                                            <a
+                                                href="#pricing"
+                                                className="inline-flex items-center gap-2 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] hover:bg-[#e6e4e6]/40 px-6 py-3 text-sm font-semibold text-[#2f3035] transition-colors"
+                                            >
+                                                <span>{heroSecondaryBtn}</span>
+                                            </a>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+
+                            {heroHighlights.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-medium text-[#6f7075]">
+                                    {heroHighlights.map((hl, idx) => (
+                                        <span key={idx} className="inline-flex items-center gap-1.5">
+                                            <ShieldCheck className="h-4 w-4 text-[#f87941]" />
+                                            {hl}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Preview Card */}
+                        <div className="lg:col-span-5">
+                            <div className="rounded-2xl border border-[#e6e4e6] bg-[#e6e4e6]/30 p-4 sm:p-5">
+                                <div className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-5 space-y-4 shadow-sm">
+                                    <div className="flex items-center justify-between border-b border-[#e6e4e6] pb-3">
+                                        <div>
+                                            <span className="text-xs font-medium text-[#6f7075]">
+                                                {t('Platform Overview')}
+                                            </span>
+                                            <h3 className="text-base font-bold text-[#2f3035]">
+                                                {appName}
+                                            </h3>
                                         </div>
-
-                                        <svg
-                                            className="size-6 shrink-0 stroke-[#FF2D20]"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth="1.5"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                            />
-                                        </svg>
-                                    </div>
-                                </a>
-
-                                <a
-                                    href="https://laracasts.com"
-                                    className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                                >
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M24 8.25a.5.5 0 0 0-.5-.5H.5a.5.5 0 0 0-.5.5v12a2.5 2.5 0 0 0 2.5 2.5h19a2.5 2.5 0 0 0 2.5-2.5v-12Zm-7.765 5.868a1.221 1.221 0 0 1 0 2.264l-6.626 2.776A1.153 1.153 0 0 1 8 18.123v-5.746a1.151 1.151 0 0 1 1.609-1.035l6.626 2.776ZM19.564 1.677a.25.25 0 0 0-.177-.427H15.6a.106.106 0 0 0-.072.03l-4.54 4.543a.25.25 0 0 0 .177.427h3.783c.027 0 .054-.01.073-.03l4.543-4.543ZM22.071 1.318a.047.047 0 0 0-.045.013l-4.492 4.492a.249.249 0 0 0 .038.385.25.25 0 0 0 .14.042h5.784a.5.5 0 0 0 .5-.5v-2a2.5 2.5 0 0 0-1.925-2.432ZM13.014 1.677a.25.25 0 0 0-.178-.427H9.101a.106.106 0 0 0-.073.03l-4.54 4.543a.25.25 0 0 0 .177.427H8.4a.106.106 0 0 0 .073-.03l4.54-4.543ZM6.513 1.677a.25.25 0 0 0-.177-.427H2.5A2.5 2.5 0 0 0 0 3.75v2a.5.5 0 0 0 .5.5h1.4a.106.106 0 0 0 .073-.03l4.54-4.543Z" />
-                                            </g>
-                                        </svg>
+                                        <span className="rounded-full bg-[#f9b095]/25 border border-[#f9b095] px-2.5 py-0.5 text-xs font-semibold text-[#f87941]">
+                                            {heroCardBadge}
+                                        </span>
                                     </div>
 
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Laracasts
-                                        </h2>
-
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laracasts offers thousands of video
-                                            tutorials on Laravel, PHP, and
-                                            JavaScript development. Check them
-                                            out, see for yourself, and massively
-                                            level up your development skills in
-                                            the process.
-                                        </p>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3">
+                                            <span className="text-xs text-[#6f7075]">{t('Active Plans')}</span>
+                                            <p className="text-xl font-bold text-[#2f3035] mt-1">
+                                                {plans.length > 0 ? plans.length : '3+'}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3">
+                                            <span className="text-xs text-[#6f7075]">{t('Gateways')}</span>
+                                            <p className="text-xl font-bold text-[#f87941] mt-1">3</p>
+                                        </div>
                                     </div>
 
-                                    <svg
-                                        className="size-6 shrink-0 self-center stroke-[#FF2D20]"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth="1.5"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                        />
-                                    </svg>
-                                </a>
-
-                                <a
-                                    href="https://laravel-news.com"
-                                    className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]"
-                                >
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M8.75 4.5H5.5c-.69 0-1.25.56-1.25 1.25v4.75c0 .69.56 1.25 1.25 1.25h3.25c.69 0 1.25-.56 1.25-1.25V5.75c0-.69-.56-1.25-1.25-1.25Z" />
-                                                <path d="M24 10a3 3 0 0 0-3-3h-2V2.5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2V20a3.5 3.5 0 0 0 3.5 3.5h17A3.5 3.5 0 0 0 24 20V10ZM3.5 21.5A1.5 1.5 0 0 1 2 20V3a.5.5 0 0 1 .5-.5h14a.5.5 0 0 1 .5.5v17c0 .295.037.588.11.874a.5.5 0 0 1-.484.625L3.5 21.5ZM22 20a1.5 1.5 0 1 1-3 0V9.5a.5.5 0 0 1 .5-.5H21a1 1 0 0 1 1 1v10Z" />
-                                                <path d="M12.751 6.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 7.3v-.5a.75.75 0 0 1 .751-.753ZM12.751 10.047h2a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-2A.75.75 0 0 1 12 11.3v-.5a.75.75 0 0 1 .751-.753ZM4.751 14.047h10a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-10A.75.75 0 0 1 4 15.3v-.5a.75.75 0 0 1 .751-.753ZM4.75 18.047h7.5a.75.75 0 0 1 .75.75v.5a.75.75 0 0 1-.75.75h-7.5A.75.75 0 0 1 4 19.3v-.5a.75.75 0 0 1 .75-.753Z" />
-                                            </g>
-                                        </svg>
-                                    </div>
-
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Laravel News
-                                        </h2>
-
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laravel News is a community driven
-                                            portal and newsletter aggregating
-                                            all of the latest and most important
-                                            news in the Laravel ecosystem,
-                                            including new package releases and
-                                            tutorials.
-                                        </p>
-                                    </div>
-
-                                    <svg
-                                        className="size-6 shrink-0 self-center stroke-[#FF2D20]"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth="1.5"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-                                        />
-                                    </svg>
-                                </a>
-
-                                <div className="flex items-start gap-4 rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800">
-                                    <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#FF2D20]/10 sm:size-16">
-                                        <svg
-                                            className="size-5 sm:size-6"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <g fill="#FF2D20">
-                                                <path d="M16.597 12.635a.247.247 0 0 0-.08-.237 2.234 2.234 0 0 1-.769-1.68c.001-.195.03-.39.084-.578a.25.25 0 0 0-.09-.267 8.8 8.8 0 0 0-4.826-1.66.25.25 0 0 0-.268.181 2.5 2.5 0 0 1-2.4 1.824.045.045 0 0 0-.045.037 12.255 12.255 0 0 0-.093 3.86.251.251 0 0 0 .208.214c2.22.366 4.367 1.08 6.362 2.118a.252.252 0 0 0 .32-.079 10.09 10.09 0 0 0 1.597-3.733ZM13.616 17.968a.25.25 0 0 0-.063-.407A19.697 19.697 0 0 0 8.91 15.98a.25.25 0 0 0-.287.325c.151.455.334.898.548 1.328.437.827.981 1.594 1.619 2.28a.249.249 0 0 0 .32.044 29.13 29.13 0 0 0 2.506-1.99ZM6.303 14.105a.25.25 0 0 0 .265-.274 13.048 13.048 0 0 1 .205-4.045.062.062 0 0 0-.022-.07 2.5 2.5 0 0 1-.777-.982.25.25 0 0 0-.271-.149 11 11 0 0 0-5.6 2.815.255.255 0 0 0-.075.163c-.008.135-.02.27-.02.406.002.8.084 1.598.246 2.381a.25.25 0 0 0 .303.193 19.924 19.924 0 0 1 5.746-.438ZM9.228 20.914a.25.25 0 0 0 .1-.393 11.53 11.53 0 0 1-1.5-2.22 12.238 12.238 0 0 1-.91-2.465.248.248 0 0 0-.22-.187 18.876 18.876 0 0 0-5.69.33.249.249 0 0 0-.179.336c.838 2.142 2.272 4 4.132 5.353a.254.254 0 0 0 .15.048c1.41-.01 2.807-.282 4.117-.802ZM18.93 12.957l-.005-.008a.25.25 0 0 0-.268-.082 2.21 2.21 0 0 1-.41.081.25.25 0 0 0-.217.2c-.582 2.66-2.127 5.35-5.75 7.843a.248.248 0 0 0-.09.299.25.25 0 0 0 .065.091 28.703 28.703 0 0 0 2.662 2.12.246.246 0 0 0 .209.037c2.579-.701 4.85-2.242 6.456-4.378a.25.25 0 0 0 .048-.189 13.51 13.51 0 0 0-2.7-6.014ZM5.702 7.058a.254.254 0 0 0 .2-.165A2.488 2.488 0 0 1 7.98 5.245a.093.093 0 0 0 .078-.062 19.734 19.734 0 0 1 3.055-4.74.25.25 0 0 0-.21-.41 12.009 12.009 0 0 0-10.4 8.558.25.25 0 0 0 .373.281 12.912 12.912 0 0 1 4.826-1.814ZM10.773 22.052a.25.25 0 0 0-.28-.046c-.758.356-1.55.635-2.365.833a.25.25 0 0 0-.022.48c1.252.43 2.568.65 3.893.65.1 0 .2 0 .3-.008a.25.25 0 0 0 .147-.444c-.526-.424-1.1-.917-1.673-1.465ZM18.744 8.436a.249.249 0 0 0 .15.228 2.246 2.246 0 0 1 1.352 2.054c0 .337-.08.67-.23.972a.25.25 0 0 0 .042.28l.007.009a15.016 15.016 0 0 1 2.52 4.6.25.25 0 0 0 .37.132.25.25 0 0 0 .096-.114c.623-1.464.944-3.039.945-4.63a12.005 12.005 0 0 0-5.78-10.258.25.25 0 0 0-.373.274c.547 2.109.85 4.274.901 6.453ZM9.61 5.38a.25.25 0 0 0 .08.31c.34.24.616.561.8.935a.25.25 0 0 0 .3.127.631.631 0 0 1 .206-.034c2.054.078 4.036.772 5.69 1.991a.251.251 0 0 0 .267.024c.046-.024.093-.047.141-.067a.25.25 0 0 0 .151-.23A29.98 29.98 0 0 0 15.957.764a.25.25 0 0 0-.16-.164 11.924 11.924 0 0 0-2.21-.518.252.252 0 0 0-.215.076A22.456 22.456 0 0 0 9.61 5.38Z" />
-                                            </g>
-                                        </svg>
-                                    </div>
-
-                                    <div className="pt-3 sm:pt-5">
-                                        <h2 className="text-xl font-semibold text-black dark:text-white">
-                                            Vibrant Ecosystem
-                                        </h2>
-
-                                        <p className="mt-4 text-sm/relaxed">
-                                            Laravel's robust library of
-                                            first-party tools and libraries,
-                                            such as{" "}
-                                            <a
-                                                href="https://forge.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white dark:focus-visible:ring-[#FF2D20]"
+                                    <div className="space-y-2 pt-1">
+                                        {heroCardItems.map((item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-center gap-2.5 rounded-lg bg-[#e6e4e6]/35 px-3 py-2 text-xs font-medium text-[#2f3035]"
                                             >
-                                                Forge
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://vapor.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Vapor
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://nova.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Nova
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://envoyer.io"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Envoyer
-                                            </a>
-                                            , and{" "}
-                                            <a
-                                                href="https://herd.laravel.com"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Herd
-                                            </a>{" "}
-                                            help you take your projects to the
-                                            next level. Pair them with powerful
-                                            open source libraries like{" "}
-                                            <a
-                                                href="https://laravel.com/docs/billing"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Cashier
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://laravel.com/docs/dusk"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Dusk
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://laravel.com/docs/broadcasting"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Echo
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://laravel.com/docs/horizon"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Horizon
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://laravel.com/docs/sanctum"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Sanctum
-                                            </a>
-                                            ,{" "}
-                                            <a
-                                                href="https://laravel.com/docs/telescope"
-                                                className="rounded-sm underline hover:text-black focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF2D20] dark:hover:text-white"
-                                            >
-                                                Telescope
-                                            </a>
-                                            , and more.
-                                        </p>
+                                                <Check className="h-3.5 w-3.5 text-[#f87941] shrink-0" />
+                                                <span>{item}</span>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             </div>
-                        </main>
-
-                        <footer className="py-16 text-center text-sm text-black dark:text-white/70">
-                            Laravel v{laravelVersion} (PHP v{phpVersion})
-                        </footer>
+                        </div>
                     </div>
-                </div>
+                </section>
+
+                {/* 3. Features Section */}
+                {showFeatures && (
+                    <section id="features" className="py-16 sm:py-20 px-4 sm:px-6 bg-[#e6e4e6]/25 border-b border-[#e6e4e6]">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center max-w-2xl mx-auto mb-12">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                    {featuresTag}
+                                </span>
+                                <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
+                                    {featuresTitle}
+                                </h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {features.map((feat, idx) => {
+                                    const Icon = ICON_MAP[feat.icon] || Layers;
+                                    return (
+                                        <div
+                                            key={idx}
+                                            className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-6 hover:border-[#f9b095] transition-colors"
+                                        >
+                                            <div className="h-10 w-10 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center mb-4">
+                                                <Icon className="h-5 w-5" />
+                                            </div>
+                                            <h3 className="text-base font-bold text-[#2f3035] mb-1.5">
+                                                {feat.title}
+                                            </h3>
+                                            <p className="text-sm text-[#6f7075] leading-relaxed">
+                                                {feat.desc}
+                                            </p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* 4. Pricing Section */}
+                {showPricing && (
+                    <section id="pricing" className="py-16 sm:py-20 px-4 sm:px-6 border-b border-[#e6e4e6]">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                                <div>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                        {pricingTag}
+                                    </span>
+                                    <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-1">
+                                        {pricingTitle}
+                                    </h2>
+                                </div>
+
+                                {plans.length > 0 && (
+                                    <div className="inline-flex rounded-xl border border-[#e6e4e6] bg-[#e6e4e6]/40 p-1 self-start sm:self-auto">
+                                        <button
+                                            type="button"
+                                            onClick={() => setBillingCycle('monthly')}
+                                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                                billingCycle === 'monthly'
+                                                    ? 'bg-[#2f3035] text-[#fdfcfc]'
+                                                    : 'text-[#6f7075] hover:text-[#2f3035]'
+                                            }`}
+                                        >
+                                            {t('Monthly')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setBillingCycle('yearly')}
+                                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                                                billingCycle === 'yearly'
+                                                    ? 'bg-[#2f3035] text-[#fdfcfc]'
+                                                    : 'text-[#6f7075] hover:text-[#2f3035]'
+                                            }`}
+                                        >
+                                            {t('Yearly')}
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {plans.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {plans.map((plan, idx) => {
+                                        const price =
+                                            billingCycle === 'monthly'
+                                                ? Number(plan.package_price_monthly || 0)
+                                                : Number(plan.package_price_yearly || 0);
+                                        const isHighlighted = idx === 1 || (!plan.free_plan && plans.length === 1);
+
+                                        return (
+                                            <div
+                                                key={plan.id}
+                                                className={`rounded-2xl border p-6 flex flex-col justify-between bg-[#fdfcfc] ${
+                                                    isHighlighted
+                                                        ? 'border-[#f87941] ring-1 ring-[#f87941]'
+                                                        : 'border-[#e6e4e6]'
+                                                }`}
+                                            >
+                                                <div>
+                                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                                        <h3 className="text-lg font-bold text-[#2f3035]">
+                                                            {plan.name}
+                                                        </h3>
+                                                        {plan.trial && plan.trial_days ? (
+                                                            <span className="rounded-full bg-[#f9b095]/25 border border-[#f9b095] px-2.5 py-0.5 text-xs font-semibold text-[#f87941]">
+                                                                {plan.trial_days} {t('Days Trial')}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+
+                                                    {plan.description && (
+                                                        <p className="text-xs text-[#6f7075] mb-4 leading-relaxed">
+                                                            {plan.description}
+                                                        </p>
+                                                    )}
+
+                                                    <div className="mb-6 pb-5 border-b border-[#e6e4e6]">
+                                                        {plan.free_plan || price === 0 ? (
+                                                            <div className="text-3xl font-extrabold text-[#2f3035]">
+                                                                {t('Free')}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex items-baseline gap-1">
+                                                                <span className="text-3xl font-extrabold text-[#2f3035]">
+                                                                    {currencySymbol}
+                                                                    {price}
+                                                                </span>
+                                                                <span className="text-xs text-[#6f7075]">
+                                                                    / {billingCycle === 'monthly' ? t('month') : t('year')}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <ul className="space-y-2.5 text-sm text-[#2f3035] mb-6">
+                                                        <li className="flex items-center gap-2.5">
+                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <span>
+                                                                {plan.number_of_users === -1
+                                                                    ? t('Unlimited Users')
+                                                                    : `${plan.number_of_users} ${t('Users')}`}
+                                                            </span>
+                                                        </li>
+                                                        <li className="flex items-center gap-2.5">
+                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <span>
+                                                                {plan.storage_limit
+                                                                    ? `${plan.storage_limit} MB ${t('Storage')}`
+                                                                    : t('Cloud Storage Included')}
+                                                            </span>
+                                                        </li>
+                                                        <li className="flex items-center gap-2.5">
+                                                            <Check className="h-4 w-4 text-[#f87941] shrink-0" />
+                                                            <span>{t('Full Role & Permission Access')}</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+
+                                                <Link
+                                                    href={
+                                                        isAuthenticated
+                                                            ? route('plans.subscribe', plan.id)
+                                                            : canRegister
+                                                            ? route('register')
+                                                            : route('login')
+                                                    }
+                                                    className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+                                                        isHighlighted
+                                                            ? 'bg-[#f87941] hover:bg-[#e0652f] text-[#fdfcfc]'
+                                                            : 'bg-[#2f3035] hover:bg-[#2f3035]/90 text-[#fdfcfc]'
+                                                    }`}
+                                                >
+                                                    <span>
+                                                        {isAuthenticated ? t('Choose Plan') : t('Get Started')}
+                                                    </span>
+                                                    <ArrowRight className="h-4 w-4" />
+                                                </Link>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="rounded-2xl border border-[#e6e4e6] bg-[#e6e4e6]/25 p-8 text-center">
+                                    <p className="text-sm text-[#6f7075]">
+                                        {t('Flexible subscription plans are available once configured by your administrator.')}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                )}
+
+                {/* 5. How It Works */}
+                {showSteps && (
+                    <section id="how-it-works" className="py-16 sm:py-20 px-4 sm:px-6 bg-[#e6e4e6]/25 border-b border-[#e6e4e6]">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center max-w-xl mx-auto mb-12">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                    {stepsTag}
+                                </span>
+                                <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
+                                    {stepsTitle}
+                                </h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                {steps.map((s, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-6"
+                                    >
+                                        <span className="inline-block text-xs font-bold font-mono text-[#f87941] bg-[#f9b095]/20 border border-[#f9b095] rounded-md px-2.5 py-1 mb-4">
+                                            {s.num}
+                                        </span>
+                                        <h3 className="text-base font-bold text-[#2f3035] mb-1.5">
+                                            {s.title}
+                                        </h3>
+                                        <p className="text-sm text-[#6f7075] leading-relaxed">
+                                            {s.desc}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* 6. Contact Us Section */}
+                {showContact && (
+                    <section id="contact" className="py-16 sm:py-20 px-4 sm:px-6 border-b border-[#e6e4e6]">
+                        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                            <div className="lg:col-span-5 space-y-5">
+                                <div>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#f87941]">
+                                        {contactTag}
+                                    </span>
+                                    <h2 className="text-2xl sm:text-3xl font-bold text-[#2f3035] mt-2">
+                                        {contactTitle}
+                                    </h2>
+                                    <p className="text-sm text-[#6f7075] mt-2 leading-relaxed">
+                                        {contactSubtitle}
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3 pt-2">
+                                    <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
+                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                            <Mail className="h-4 w-4" />
+                                        </div>
+                                        <div>
+                                            <span className="text-xs text-[#6f7075] block">{t('Email Support')}</span>
+                                            <span className="text-sm font-semibold text-[#2f3035]">
+                                                {contactEmail}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
+                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                            <Clock className="h-4 w-4" />
+                                        </div>
+                                        <div>
+                                            <span className="text-xs text-[#6f7075] block">{t('Response Time')}</span>
+                                            <span className="text-sm font-semibold text-[#2f3035]">
+                                                {contactResponseTime}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 rounded-xl border border-[#e6e4e6] bg-[#fdfcfc] p-4">
+                                        <div className="h-9 w-9 rounded-lg bg-[#f9b095]/20 text-[#f87941] flex items-center justify-center shrink-0">
+                                            <MessageSquare className="h-4 w-4" />
+                                        </div>
+                                        <div>
+                                            <span className="text-xs text-[#6f7075] block">{t('Sales & Onboarding')}</span>
+                                            <span className="text-sm font-semibold text-[#2f3035]">
+                                                {contactSalesNote}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-7">
+                                <form
+                                    onSubmit={handleContactSubmit}
+                                    className="rounded-2xl border border-[#e6e4e6] bg-[#fdfcfc] p-6 sm:p-8 shadow-sm space-y-4"
+                                >
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-1.5">
+                                            <label className="text-xs font-semibold text-[#2f3035] block">
+                                                {t('Your Name')}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                required
+                                                value={contactForm.name}
+                                                onChange={(e) =>
+                                                    setContactForm((prev) => ({ ...prev, name: e.target.value }))
+                                                }
+                                                placeholder={t('John Doe')}
+                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-xs font-semibold text-[#2f3035] block">
+                                                {t('Email Address')}
+                                            </label>
+                                            <input
+                                                type="email"
+                                                required
+                                                value={contactForm.email}
+                                                onChange={(e) =>
+                                                    setContactForm((prev) => ({ ...prev, email: e.target.value }))
+                                                }
+                                                placeholder="you@company.com"
+                                                className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-[#2f3035] block">
+                                            {t('Subject')}
+                                        </label>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={contactForm.subject}
+                                            onChange={(e) =>
+                                                setContactForm((prev) => ({ ...prev, subject: e.target.value }))
+                                            }
+                                            placeholder={t('How can we help?')}
+                                            className="w-full h-10 rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] px-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-semibold text-[#2f3035] block">
+                                            {t('Message')}
+                                        </label>
+                                        <textarea
+                                            rows={4}
+                                            required
+                                            value={contactForm.message}
+                                            onChange={(e) =>
+                                                setContactForm((prev) => ({ ...prev, message: e.target.value }))
+                                            }
+                                            placeholder={t('Write your message here...')}
+                                            className="w-full rounded-lg border border-[#e6e4e6] bg-[#fdfcfc] p-3 text-sm text-[#2f3035] focus:outline-none focus:border-[#f87941]"
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={contactSubmitting}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-60 px-6 py-2.5 text-sm font-semibold text-[#fdfcfc] transition-colors shadow-sm"
+                                    >
+                                        <Send className="h-4 w-4" />
+                                        <span>{contactSubmitting ? t('Sending...') : t('Send Message')}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* 7. Newsletter Section */}
+                {showNewsletter && (
+                    <section id="newsletter" className="py-14 px-4 sm:px-6 bg-[#2f3035] text-[#fdfcfc]">
+                        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div className="text-center md:text-left">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#f9b095]">
+                                    {newsletterTag}
+                                </span>
+                                <h2 className="text-2xl font-bold mt-1">{newsletterTitle}</h2>
+                                <p className="text-sm text-[#b1b1b1] mt-1">{newsletterSubtitle}</p>
+                            </div>
+
+                            <form
+                                onSubmit={handleNewsletterSubmit}
+                                className="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0"
+                            >
+                                <input
+                                    type="email"
+                                    required
+                                    value={newsletterEmail}
+                                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                                    placeholder={newsletterPlaceholder}
+                                    className="h-11 w-full sm:w-64 rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-[#fdfcfc] placeholder:text-[#b1b1b1] focus:outline-none focus:border-[#f87941]"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={newsletterSubmitting}
+                                    className="h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[#f87941] hover:bg-[#e0652f] disabled:opacity-60 px-5 text-sm font-semibold text-[#fdfcfc] transition-colors shrink-0"
+                                >
+                                    <span>{newsletterSubmitting ? t('Subscribing...') : newsletterBtn}</span>
+                                    <ArrowRight className="h-4 w-4" />
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+                )}
+
+                {/* 8. Footer */}
+                <footer className="bg-[#fdfcfc] border-t border-[#e6e4e6] py-8 px-4 sm:px-6">
+                    <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6f7075]">
+                        <span>{footerText}</span>
+                        <div className="flex flex-wrap items-center gap-5">
+                            {headerMenus.map((menu, idx) => (
+                                <a key={idx} href={menu.href || '#'} className="hover:text-[#2f3035]">
+                                    {menu.label}
+                                </a>
+                            ))}
+                            <Link href={route('login')} className="hover:text-[#2f3035]">
+                                {headerLoginText}
+                            </Link>
+                        </div>
+                    </div>
+                </footer>
             </div>
+
+            <CookieConsent settings={adminAllSetting || {}} />
         </>
+    );
+}
+
+export default function Welcome(props: WelcomeProps) {
+    return (
+        <BrandProvider>
+            <LandingContent {...props} />
+        </BrandProvider>
     );
 }

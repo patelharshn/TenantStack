@@ -10,6 +10,7 @@ const coreComponents = {
   'email-settings': lazy(() => import('@/pages/settings/components/email-settings')),
   'bank-transfer-settings': lazy(() => import('@/pages/settings/components/bank-transfer-settings')),
   'cookie-settings': lazy(() => import('@/pages/settings/components/cookie-settings')),
+  'landing-page-settings': lazy(() => import('@/pages/settings/components/landing-page-settings')),
   'cache-settings': lazy(() => import('@/pages/settings/components/cache-settings')),
   'stripe-settings': lazy(() => import('@/pages/settings/components/stripe-settings')),
   'paypal-settings': lazy(() => import('@/pages/settings/components/paypal-settings')),

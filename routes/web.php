@@ -2,6 +2,8 @@
 
 
 
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\StripeController;
 use App\Http\Controllers\StripeSettingsController;
@@ -93,6 +95,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/optimize', [SettingController::class, 'optimizeSite'])->name('settings.optimize');
     Route::post('settings/cookie', [SettingController::class, 'updateCookieSettings'])->name('settings.cookie.update');
     Route::get('settings/cookie/download', [SettingController::class, 'downloadCookieData'])->name('settings.cookie.download');
+    Route::get('landing-page-settings', [SettingController::class, 'landingPageSettings'])->name('landing-page.settings');
+    Route::post('settings/landing-page', [SettingController::class, 'updateLandingPageSettings'])->name('settings.landing-page.update');
+    Route::get('newsletters', [NewsletterController::class, 'index'])->name('newsletters.index');
+    Route::delete('newsletters/{newsletter}', [NewsletterController::class, 'destroy'])->name('newsletters.destroy');
+    Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
+    Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 
     // Language management routes
     Route::get('/languages/manage', [TranslationController::class, 'manage'])->name('languages.manage');
@@ -128,13 +136,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
-// Root redirect to login or dashboard
-Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
-})->name('home');
+// Public SaaS landing page
+Route::get('/', [HomeController::class, 'landing'])->name('home');
 
 Route::get('/translations/{locale}', [TranslationController::class, 'getTranslations'])->name('languages.translations');
 Route::post('/cookie-consent-log', [SettingController::class, 'logCookieConsent'])->name('cookie.consent.log');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 require __DIR__.'/installer.php';
 require __DIR__.'/updater.php';
