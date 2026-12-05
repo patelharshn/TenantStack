@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\LoginHistory;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -40,6 +41,21 @@ class AuthenticatedSessionController extends Controller
 
         // Log login history
         $this->logLoginHistory($request);
+
+        if (Auth::check() && Auth::user()->hasRole('superadmin')) {
+            try {
+                $output = Artisan::call('migrate:status');
+                $result = Artisan::output();
+
+                // Check if there are pending migrations
+                if (strpos($result, 'Pending') !== false) {
+                    // Redirect to updater if not already on updater route
+                    return redirect()->route('updater.index');
+                }
+            } catch (\Exception $e) {
+                // Ignore errors in checking migrations
+            }
+        }
 
         return redirect()->route('dashboard');
 
