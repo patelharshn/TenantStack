@@ -128,7 +128,7 @@ export default function Login({
                         disabled={processing}
                         data-test="login-button"
                     >
-                        {processing ? 'Loading...' : t('SIGN IN')}
+                        {processing ? 'Loading...' : t('Sign In')}
                     </Button>
 
                     {loginButtons.length > 0 && (

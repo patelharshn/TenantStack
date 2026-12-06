@@ -101,7 +101,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         disabled={processing}
                         data-test="reset-password-button"
                     >
-                        {processing ? 'Loading...' : t('RESET PASSWORD')}
+                        {processing ? 'Loading...' : t('Reset Password')}
                     </Button>
                 </div>
             </form>

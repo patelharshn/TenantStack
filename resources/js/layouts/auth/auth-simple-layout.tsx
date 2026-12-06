@@ -1,11 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { type PropsWithChildren } from 'react';
+import { KeyRound, LogIn, MailCheck, ShieldCheck, UserPlus, LockKeyhole } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useBrand } from '@/contexts/brand-context';
 import { useFavicon } from '@/hooks/use-favicon';
 import { getImagePath } from '@/utils/helpers';
 import ApplicationLogo from '@/components/application-logo';
-import { usePage } from '@inertiajs/react';
 import CookieConsent from '@/components/cookie-consent';
 import { useFlashMessages } from '@/hooks/useFlashMessages';
 
@@ -15,119 +15,73 @@ interface AuthLayoutProps {
     description?: string;
 }
 
-export default function AuthSimpleLayout({
-    children,
-    title,
-    description,
-}: PropsWithChildren<AuthLayoutProps>) {
-    const { settings, getPrimaryColor } = useBrand();
-    const { adminAllSetting } = usePage().props as any;
+/** Icon shown on the card header, picked from the current auth page. */
+function pageIcon(url: string) {
+    if (url.includes('forgot-password')) return KeyRound;
+    if (url.includes('reset-password')) return LockKeyhole;
+    if (url.includes('verify-email')) return MailCheck;
+    if (url.includes('confirm-password')) return ShieldCheck;
+    if (url.includes('register')) return UserPlus;
+    return LogIn;
+}
+
+export default function AuthSimpleLayout({ children, title, description }: PropsWithChildren<AuthLayoutProps>) {
+    const { settings } = useBrand();
+    const { adminAllSetting, ziggy } = usePage().props as any;
+    const { url } = usePage();
     useFavicon();
     useFlashMessages();
-    
+
     const logoSrc = settings.themeMode === 'dark' ? (settings.logo_light || settings.logo_dark) : (settings.logo_dark || settings.logo_light);
-    const primaryColor = getPrimaryColor();
-    
+    const Icon = pageIcon(url || ziggy?.location || '');
+
     return (
-        <div className="min-h-screen bg-gray-50 relative overflow-hidden">
-            <style>{`
-                .bg-primary {
-                    background-color: ${primaryColor} !important;
-                    color: white !important;
-                }
-                .bg-primary:hover {
-                    background-color: ${primaryColor}dd !important;
-                }
-                .border-primary {
-                    border-color: ${primaryColor} !important;
-                }
-                .text-primary {
-                    color: ${primaryColor} !important;
-                }
-                .dark .bg-primary {
-                    background-color: ${primaryColor} !important;
-                    color: white !important;
-                }
-                .dark .bg-primary:hover {
-                    background-color: ${primaryColor}dd !important;
-                }
-            `}</style>
-            
-            {/* Enhanced Background Design */}
-            <div className="absolute inset-0">
-                {/* Base Gradient */}
-                <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-gray-50 to-stone-100 dark:from-slate-900 dark:via-slate-800 dark:to-stone-900"></div>
-                
-                {/* Elegant Pattern Overlay */}
-                <div 
-                    className="absolute inset-0 opacity-70 dark:opacity-30" 
-                    style={{
-                        backgroundImage: `radial-gradient(circle at 30% 70%, ${primaryColor} 1px, transparent 1px)`,
-                        backgroundSize: '80px 80px'
-                    }}
-                ></div>
+        <div className="relative min-h-screen overflow-hidden bg-background">
+            {/* Animated brand backdrop */}
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+                <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-primary/5 to-background" />
+                <div className="auth-blob absolute -top-24 start-[10%] h-80 w-80 rounded-full bg-primary/25 blur-3xl" />
+                <div className="auth-blob auth-blob-slow absolute top-1/3 end-[5%] h-96 w-96 rounded-full bg-primary/15 blur-3xl" />
+                <div className="absolute start-1/2 top-[48%] h-[60rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/15" />
+                <div className="absolute start-1/2 top-[48%] h-[44rem] w-[44rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/10" />
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
             </div>
-            
-            {/* Language Switcher */}
-            <div className="absolute top-6 end-6 z-10 md:block hidden">
+
+            {/* Top bar */}
+            <header className="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10">
+                <Link href="/" className="inline-flex max-w-[170px] items-center gap-2">
+                    {logoSrc ? (
+                        <img src={getImagePath(logoSrc)} alt={settings.titleText || 'Logo'} className="h-9 w-auto" />
+                    ) : (
+                        <>
+                            <ApplicationLogo className="h-8 w-8 text-primary" />
+                            <span className="truncate text-lg font-semibold">{settings.titleText}</span>
+                        </>
+                    )}
+                </Link>
                 <LanguageSwitcher />
-            </div>
+            </header>
 
-            <div className="flex items-center justify-center min-h-screen p-6">
-                <div className="w-full max-w-md">
-                    {/* Logo */}
-                    <div className="text-center mb-8">
-                        <div className="relative lg:inline-block pb-2 lg:px-6">
-                            <Link href={route('dashboard')} className="inline-block max-w-[180px]">
-                                {logoSrc ? (
-                                    <img
-                                        src={getImagePath(logoSrc)}
-                                        alt={settings.titleText || 'Logo'}
-                                        className="w-auto mx-auto"
-                                    />
-                                ) : (
-                                    <ApplicationLogo className="h-8 w-8 mx-auto text-primary" />
-                                )}
-                            </Link>
+            <main className="relative z-10 flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center px-4 pb-10">
+                <div className="auth-card auth-rise w-full max-w-md">
+                    <div className="rounded-[2rem] border border-primary/15 bg-card/85 p-6 shadow-xl shadow-primary/10 backdrop-blur-xl sm:p-9">
+                        <div className="mb-7 text-center">
+                            <span className="auth-pop mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-background text-primary shadow-lg shadow-primary/15 ring-1 ring-primary/15">
+                                <Icon className="h-7 w-7" />
+                            </span>
+                            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+                            {description && <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{description}</p>}
                         </div>
-                    </div>
 
-                    {/* Main Card */}
-                    <div className="relative">
-                        {/* Corner accents */}
-                        <div 
-                            className="absolute -top-3 -start-3 w-6 h-6 border-s-2 border-t-2 rounded-tl-md" 
-                            style={{ borderColor: primaryColor }}
-                        ></div>
-                        <div 
-                            className="absolute -bottom-3 -end-3 w-6 h-6 border-e-2 border-b-2 rounded-br-md" 
-                            style={{ borderColor: primaryColor }}
-                        ></div>
-
-                        <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg lg:p-8 p-4 lg:pt-5 shadow-sm">
-                            {/* Header */}
-                            <div className="text-center mb-4">
-                                <h1 className="text-2xl font-semibold text-gray-900 dark:text-white mb-1.5">{title}</h1>
-                                <div 
-                                    className="w-12 h-px mx-auto mb-2.5" 
-                                    style={{ backgroundColor: primaryColor }}
-                                ></div>
-                                <p className="text-gray-700 dark:text-gray-300 text-sm">{description}</p>
-                            </div>
-
-                            {/* Content */}
-                            {children}
-                        </div>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="text-center mt-6">
-                            <div className="inline-flex items-center space-x-2 bg-white dark:bg-slate-800/80 backdrop-blur-sm rounded-md px-4 py-2 border border-gray-200 dark:border-slate-700">
-                                <p className="text-sm text-gray-500 dark:text-gray-400">{settings.footerText || '© 2026 AccountGo. All rights reserved.'}</p>
-                            </div>
+                        {children}
                     </div>
                 </div>
-            </div>
+
+                <p className="mt-6 text-center text-xs text-muted-foreground">
+                    {settings.footerText || `© ${new Date().getFullYear()} ${settings.titleText || ''}. All rights reserved.`}
+                </p>
+            </main>
+
             <CookieConsent settings={adminAllSetting || {}} />
         </div>
     );

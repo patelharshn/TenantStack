@@ -39,7 +39,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                         disabled={processing}
                         className="w-full bg-primary text-white py-2.5 text-sm font-medium tracking-wide transition-all duration-200 rounded-md shadow-md hover:shadow-lg transform hover:scale-[1.02]"
                     >
-                        {processing ? 'Loading...' : t('RESEND VERIFICATION EMAIL')}
+                        {processing ? 'Loading...' : t('Resend Verification Email')}
                     </Button>
                 </form>
 

@@ -57,7 +57,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             disabled={processing}
                             data-test="email-password-reset-link-button"
                         >
-                            {processing ? 'Loading...' : t('EMAIL PASSWORD RESET LINK')}
+                            {processing ? 'Loading...' : t('Email Password Reset Link')}
                         </Button>
                     </div>
                 </form>

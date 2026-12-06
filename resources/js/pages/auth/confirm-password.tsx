@@ -56,7 +56,7 @@ export default function ConfirmPassword() {
                         disabled={processing}
                         data-test="confirm-password-button"
                     >
-                        {processing ? 'Loading...' : t('CONFIRM PASSWORD')}
+                        {processing ? 'Loading...' : t('Confirm Password')}
                     </Button>
                 </div>
             </form>
